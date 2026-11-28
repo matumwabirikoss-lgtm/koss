@@ -170,7 +170,7 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
       </div>
       <div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 id="brandName">KOSS</h1><button id="profBtn" class="prof-btn" type="button" onclick="openProfile()" style="display:none">＋ Profil</button></div><p id="shopName">Gestion commerciale simple, organisée et maîtrisée</p></div>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="header-badge">Version 6.3 · Profil en ligne</div><button id="syncChip" class="sync-chip" onclick="cloudChipClick()" style="display:none"></button><button class="btn btn-outline btn-sm" onclick="lockApp()">🔒 Verrouiller</button></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="header-badge">Version 6.4 · Profil en ligne</div><button id="syncChip" class="sync-chip" onclick="cloudChipClick()" style="display:none"></button><button class="btn btn-outline btn-sm" onclick="lockApp()">🔒 Verrouiller</button></div>
   </div>
 </header>
 
@@ -713,6 +713,8 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
       <p>Ces trois rubriques ne sont plus sur le tableau de bord : elles sont dans Paramètres, en bas, repliées. Touchez la flèche de la rubrique pour l’ouvrir ou la refermer.</p>
       <h4>Protection contre le piratage et la copie</h4>
       <p>Chaque profil est isolé côté serveur : un autre profil ne peut pas lire vos données. Les essais de codes faux bloquent temporairement l’accès, et l’application se verrouille seule après un temps d’inactivité. Au démarrage, KOSS vérifie que son programme n’a pas été modifié : Paramètres → Protection indique « vérifiée » ou affiche un avertissement rouge. Le propriétaire peut aussi limiter l’application à certaines adresses web autorisées. Aucune application ne peut être rendue totalement impossible à copier : la vraie protection est l’isolation des données par profil et le droit d’auteur.</p>
+      <h4>Administrateur général</h4>
+      <p>Le propriétaire de KOSS dispose d’une application distincte, « KOSS Contrôle », réservée à son compte administrateur général. Elle liste toutes les entreprises inscrites (date d’inscription, dernière connexion, dernière activité, nombre d’appareils connectés, quantité de données) et permet de bloquer ou de débloquer l’accès en ligne d’une entreprise. Quand une entreprise est bloquée, ses appareils ne synchronisent plus : la pastille indique « Accès suspendu » avec le motif. Ses données restent sur ses appareils et rien n’est perdu ; le déblocage rétablit la synchronisation. L’administrateur général ne voit jamais les ventes, stocks ou codes des entreprises.</p>
       <h4>Employés</h4>
       <p>Paramètres → Employés : « + Ajouter un employé » demande le nom et le code d’accès (4 à 12 caractères, confirmé deux fois, différent des autres codes). Le code n’est plus jamais affiché ensuite : on peut seulement le remplacer (« Changer le code »), désactiver l’employé ou le retirer. L’historique de ses opérations est conservé.</p>
       <h4>Apparence</h4>
@@ -3083,11 +3085,29 @@ async function cloudPull(){
   return changed;
 }
 function cloudPendingCount(){try{return cloudCollect().length;}catch(e){return 0;}}
+
+// ===== v6.4 : accès contrôlé par l'administrateur général =====
+let accInfo=null;
+async function accessCheck(force){
+  if(!force&&accInfo&&accInfo.ok&&Date.now()-accInfo.at<300000)return accInfo;
+  if(!force&&accInfo&&!accInfo.ok&&Date.now()-accInfo.at<30000)return accInfo;
+  const tok=await freshToken(false);
+  const r=await fetch(CLOUD.url+'/rest/v1/shop_access?select=blocked,note&limit=1',{headers:{apikey:CLOUD.key,Authorization:'Bearer '+tok}});
+  if(r.status===401){await freshToken(true);throw Object.assign(new Error('JWT'),{status:401});}
+  const at=Date.now();
+  if(r.status===404||r.status===400){accInfo={ok:true,absent:true,at};return accInfo;}
+  if(!r.ok){const t=await r.text();if(/PGRST205|42P01|does not exist/i.test(t)){accInfo={ok:true,absent:true,at};return accInfo;}throw Object.assign(new Error(t||('HTTP '+r.status)),{status:r.status});}
+  const rows=await r.json();const A=rows&&rows[0];
+  accInfo=(A&&A.blocked)?{ok:false,at,msg:'L’accès en ligne de cette entreprise est suspendu par l’administrateur général de KOSS.'+(A.note?' Motif : '+A.note:'')+' Contactez-le pour le rétablir.'}:{ok:true,at};
+  return accInfo;
+}
 async function cloudSyncNow(){
   if(!cloudSession||cloudBusy)return;
   if(!navigator.onLine){setCloud('off');return;}
   cloudBusy=true;setCloud('sync');
   try{
+    const L=await accessCheck();
+    if(!L.ok){cloudErr=L.msg;setCloud('lic');return;}
     cloudBeforeSave();
     const ch=await cloudPull();
     cloudFirst='';
@@ -3099,8 +3119,9 @@ async function cloudSyncNow(){
     else if(cloudNeedsRender&&!(typeof settingsDirty!=='undefined'&&settingsDirty)){cloudNeedsRender=false;try{renderAll();}catch(e){}}
     setCloud('ok');
   }catch(e){
-    cloudErr=frErr(e);
-    setCloud(e&&e.status===401?'auth':(navigator.onLine?'err':'off'));
+    if(e&&e.status===403&&/42501|row-level security/i.test(String(e.message))){accInfo={ok:false,at:Date.now(),msg:'Le serveur a refusé l’écriture : l’accès en ligne de cette entreprise est suspendu. Contactez l’administrateur général de KOSS.'};cloudErr=accInfo.msg;setCloud('lic');}
+    else{cloudErr=frErr(e);
+    setCloud(e&&e.status===401?'auth':(navigator.onLine?'err':'off'));}
   }finally{cloudBusy=false;}
 }
 function setCloud(st){
@@ -3111,7 +3132,7 @@ function setCloud(st){
     else{
       c.style.display='';
       const n=(st==='off'||st==='err')?cloudPendingCount():0;
-      const map={ok:['ok','● Synchronisé'],sync:['sync','↻ Synchronisation…'],off:['off','⏸ Hors ligne'+(n?' · '+n+' en attente':'')],err:['err','⚠ Sync en pause'+(n?' · '+n+' en attente':'')],auth:['auth','🔑 Reconnexion requise']};
+      const map={ok:['ok','● Synchronisé'],sync:['sync','↻ Synchronisation…'],off:['off','⏸ Hors ligne'+(n?' · '+n+' en attente':'')],err:['err','⚠ Sync en pause'+(n?' · '+n+' en attente':'')],auth:['auth','🔑 Reconnexion requise'],lic:['err','🔒 Accès suspendu']};
       const m=map[st]||map.ok;c.className='sync-chip '+m[0];c.textContent=m[1];
     }
   }
@@ -3125,10 +3146,11 @@ function renderCloudBox(){
     b.innerHTML='<p class="muted" style="font-size:.9rem;margin-top:0">Cet appareil fonctionne seul : ses données ne sont pas partagées. Connectez le profil de votre boutique pour utiliser les mêmes données sur plusieurs appareils, avec enregistrement automatique.</p><div class="form-actions"><button class="btn btn-primary" onclick="showProfileScreen()">Connecter un profil</button></div>';
     return;
   }
-  const st={ok:'Synchronisé',sync:'Synchronisation en cours…',off:'Hors ligne : les modifications seront envoyées au retour du réseau',err:'Synchronisation en pause : '+esc(cloudErr),auth:'Reconnexion requise'}[cloudState]||'';
+  const st={ok:'Synchronisé',sync:'Synchronisation en cours…',off:'Hors ligne : les modifications seront envoyées au retour du réseau',err:'Synchronisation en pause : '+esc(cloudErr),auth:'Reconnexion requise',lic:'🔒 '+esc(cloudErr)}[cloudState]||'';
   b.innerHTML=`<p style="margin:0 0 6px">Profil connecté : <strong>${esc(cloudSession.user.email||'')}</strong></p><p class="muted" style="font-size:.9rem;margin:0 0 10px">${st}${cloudLast?' · dernière synchronisation à '+cloudLast.toLocaleTimeString('fr-FR'):''}</p><div class="form-actions"><button class="btn btn-primary" onclick="cloudSyncNow()">Synchroniser maintenant</button><button class="btn btn-danger" onclick="cloudLogout()">Déconnecter cet appareil</button></div><p class="hint">Se déconnecter n’efface pas les données de cet appareil ; elles ne sont simplement plus partagées.</p>`;
 }
 function cloudLogout(){
+  accInfo=null;
   if(!confirm('Déconnecter cet appareil du profil ? Ses données restent ici mais ne seront plus synchronisées.'))return;
   clearTimeout(cloudPushT);saveSession(null);setCloud('off');renderCloudBox();showToast('Appareil déconnecté du profil.','success');
 }
@@ -3150,13 +3172,13 @@ function showProfileScreen(){
   document.getElementById('pfConn').style.display=conn?'block':'none';
   document.getElementById('pfForm').style.display=conn?'none':'block';
   document.getElementById('pfTitle').textContent=conn?'Profil de la boutique':(cloudSession?'Reconnexion au profil':'Ajouter un profil');
-  if(conn){document.getElementById('pfConnEmail').textContent=cloudSession.user.email||'';document.getElementById('pfConnState').textContent={ok:'Synchronisé',sync:'Synchronisation en cours…',off:'Hors ligne : les modifications partiront au retour du réseau',err:'Synchronisation en pause : '+cloudErr}[cloudState]||'';}
+  if(conn){document.getElementById('pfConnEmail').textContent=cloudSession.user.email||'';document.getElementById('pfConnState').textContent={ok:'Synchronisé',sync:'Synchronisation en cours…',off:'Hors ligne : les modifications partiront au retour du réseau',err:'Synchronisation en pause : '+cloudErr,lic:'🔒 '+cloudErr}[cloudState]||'';}
 }
 function openProfile(){
   if(!currentUser||currentUser.type!=='admin'){showToast('Seul un administrateur peut gérer le profil en ligne.','error');return;}
   showProfileScreen();
 }
-function pfSwitch(){
+function pfSwitch(){accInfo=null;
   if(!confirm('Déconnecter cet appareil du profil actuel pour en utiliser un autre ? Les données restent sur l’appareil.'))return;
   clearTimeout(cloudPushT);saveSession(null);setCloud('off');showProfileScreen();
 }
@@ -3206,6 +3228,9 @@ async function pfSubmit(){
   btn.disabled=false;
 }
 async function pfAfterLogin(){
+  pfMsg('Vérification de l’accès…',true);
+  try{accInfo=null;const L=await accessCheck(true);if(!L.ok){saveSession(null);setCloud('off');pfMsg(L.msg);return;}}
+  catch(e){saveSession(null);setCloud('off');pfMsg(frErr(e));return;}
   pfMsg('Synchronisation…',true);
   const uidU=cloudSession.user.id;
   if(state.sync.userId!==uidU){
@@ -3238,7 +3263,7 @@ async function cloudInit(){
 
 
 // ===== v6.1 : protection (dissuasion, intégrité, domaines autorisés) =====
-const KOSS_SIG='1dd5e81127215923637d5f9edfa320ca77d603d64ae5615ec324859e05ea6e0d';
+const KOSS_SIG='965d40634c07c0c921df4d67ee84a6b9164c4258a9c40411b6bc719cd1fb6169';
 const KOSS_ALLOWED_HOSTS=[];
 function hostBlocked(){
   try{

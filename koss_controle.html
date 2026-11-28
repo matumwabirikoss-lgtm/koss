@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; connect-src 'self' https://eusznzffowdzmdpsjgwg.supabase.co">
+<title>KOSS Contrôle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#e2e8f0}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{margin:0;font-size:1.3rem}.gold{color:#d4af37}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:12px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:1rem;margin:4px 0 10px}
+label{font-size:.8rem;color:#94a3b8;font-weight:700}
+button{border:0;border-radius:10px;padding:10px 12px;font-weight:800;font-size:.85rem;cursor:pointer;background:#334155;color:#fff}
+button.p{background:#d4af37;color:#0f172a}button.g{background:#16a34a}button.r{background:#dc2626}button.w{width:100%;padding:13px;font-size:1rem}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.k{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:10px;text-align:center}.k b{display:block;font-size:1.4rem}.k span{font-size:.7rem;color:#94a3b8}
+.bd{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:800}
+.ok{background:#14532d;color:#bbf7d0}.ex{background:#7f1d1d;color:#fecaca}.of{background:#78350f;color:#fde68a}.no{background:#334155;color:#cbd5e1}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.m{font-size:.8rem;color:#94a3b8;margin-top:3px}
+.msg{min-height:20px;font-weight:700;font-size:.9rem;margin:6px 0}.hide{display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.chip{white-space:nowrap}.chip.on{background:#d4af37;color:#0f172a}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="login" class="card" style="margin-top:12vh">
+  <h1><span class="gold">KOSS</span> Contrôle</h1>
+  <p class="m" style="margin:6px 0 14px">Espace réservé à l’administrateur général de KOSS.</p>
+  <label for="em">E-mail</label><input id="em" type="email" autocomplete="username">
+  <label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="msg" id="lmsg" style="color:#fca5a5"></div>
+  <button class="p w" id="lbtn" onclick="doLogin()">Se connecter</button>
+</div>
+<div id="app" class="hide">
+  <div class="top"><h1><span class="gold">KOSS</span> Contrôle</h1><div><button onclick="load()">↻</button> <button onclick="logout()">Quitter</button></div></div>
+  <div class="kp" id="kp"></div>
+  <input id="q" placeholder="Rechercher un e-mail…" oninput="render()">
+  <div class="chips" id="chips"></div>
+  <div class="msg" id="amsg"></div>
+  <div id="list"></div>
+</div>
+</div>
+<script>
+const CLOUD={url:'https://eusznzffowdzmdpsjgwg.supabase.co',key:'sb_publishable_PJ2onDfl8Xy7fdcO4tC6Xg_JH4jPzft'};
+let S=null,CL=[],FILTER='all';
+const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{S?localStorage.setItem('koss_ctl',JSON.stringify(S)):localStorage.removeItem('koss_ctl');}catch(e){}}
+async function auth(path,body){
+  const r=await fetch(CLOUD.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:CLOUD.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error_description||j.msg||j.message||('HTTP '+r.status));
+  return j;
+}
+function toSess(j){return{at:j.access_token,rt:j.refresh_token,email:(j.user&&j.user.email)||''};}
+async function rpc(name,args,retry){
+  const r=await fetch(CLOUD.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:CLOUD.key,Authorization:'Bearer '+S.at,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  if(r.status===401&&!retry){const j=await auth('token?grant_type=refresh_token',{refresh_token:S.rt});S=toSess(j);S.email=S.email||'';save();return rpc(name,args,true);}
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.hint))||t||('HTTP '+r.status));
+  return j;
+}
+async function doLogin(){
+  const b=$('lbtn');b.disabled=true;$('lmsg').textContent='Connexion…';
+  try{
+    const j=await auth('token?grant_type=password',{email:$('em').value.trim().toLowerCase(),password:$('pw').value});
+    S=toSess(j);
+    const own=await rpc('is_owner',{});
+    if(own!==true){S=null;save();$('lmsg').textContent='Ce compte n’est pas propriétaire.';b.disabled=false;return;}
+    save();$('pw').value='';start();
+  }catch(e){$('lmsg').textContent=/Invalid login/i.test(e.message)?'E-mail ou mot de passe incorrect.':/fetch|network/i.test(e.message)?'Pas de connexion internet.':e.message;}
+  b.disabled=false;
+}
+function logout(){S=null;save();CL=[];$('app').classList.add('hide');$('login').classList.remove('hide');}
+function start(){$('login').classList.add('hide');$('app').classList.remove('hide');load();}
+async function load(){
+  $('amsg').style.color='#94a3b8';$('amsg').textContent='Chargement…';
+  try{CL=await rpc('owner_list_clients',{})||[];$('amsg').textContent='';render();}
+  catch(e){$('amsg').style.color='#fca5a5';$('amsg').textContent=/forbidden/.test(e.message)?'Accès refusé.':'Erreur : '+e.message;}
+}
+function status(c){return c.blocked?['of','Bloquée']:['ok','Active'];}
+const fd=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
+const fdt=d=>d?new Date(d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+function render(){
+  const bl=CL.filter(c=>c.blocked).length,on=CL.filter(c=>Number(c.sessions)>0&&!c.blocked).length;
+  $('kp').innerHTML=[['Entreprises',CL.length],['Actives',CL.length-bl],['Bloquées',bl],['Appareils connectés',CL.reduce((n,c)=>n+Number(c.sessions||0),0)],['Avec session',on]].map(x=>`<div class="k"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+  $('chips').innerHTML=[['all','Toutes'],['ok','Actives'],['of','Bloquées']].map(x=>`<button class="chip ${FILTER===x[0]?'on':''}" onclick="FILTER='${x[0]}';render()">${x[1]}</button>`).join('');
+  const q=$('q').value.trim().toLowerCase();
+  const rows=CL.filter(c=>(FILTER==='all'||status(c)[0]===FILTER)&&(!q||String(c.email).toLowerCase().includes(q)));
+  $('list').innerHTML=rows.length?rows.map(c=>{const s=status(c);return`<div class="card" data-u="${esc(c.user_id)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="word-break:break-all">${esc(c.email)}</strong><span class="bd ${s[0]}">${s[1]}</span></div>
+<div class="m">Inscrite le ${fd(c.created_at)} · Dernière connexion ${fdt(c.last_sign_in)}</div>
+<div class="m">Dernière activité ${fdt(c.last_seen)} · ${c.sessions} appareil(s) connecté(s) · ${c.records} enregistrements</div>${c.note?`<div class="m">Note : ${esc(c.note)}</div>`:''}
+<div class="row">${c.blocked?`<button class="g" onclick="setBlock('${esc(c.user_id)}',false)">Débloquer</button>`:`<button class="r" onclick="setBlock('${esc(c.user_id)}',true)">Bloquer</button>`}<button onclick="note('${esc(c.user_id)}')">Note</button></div></div>`;}).join(''):'<p class="m">Aucune entreprise.</p>';
+}
+const byId=id=>CL.find(c=>c.user_id===id);
+async function apply(id,blocked,note,okMsg){
+  try{await rpc('owner_set_block',{p_user:id,p_blocked:blocked,p_note:note});await load();$('amsg').style.color='#86efac';$('amsg').textContent=okMsg;}
+  catch(e){$('amsg').style.color='#fca5a5';$('amsg').textContent=/self_block/.test(e.message)?'Vous ne pouvez pas bloquer votre propre compte.':'Erreur : '+e.message;}
+}
+function setBlock(id,on){
+  const c=byId(id);
+  if(!confirm((on?'BLOQUER l’accès en ligne de ':'Débloquer ')+c.email+' ?'+(on?'\nSes appareils ne pourront plus synchroniser. Ses données restent sur ses appareils.':'')))return;
+  apply(id,on,c.note||null,on?'Entreprise bloquée.':'Entreprise débloquée.');
+}
+function note(id){const c=byId(id);const v=prompt('Note (ex : nom de l’entreprise, raison du blocage) :',c.note||'');if(v===null)return;apply(id,!!c.blocked,v.trim()||null,'Note enregistrée.');}
+(async function(){
+  try{const t=localStorage.getItem('koss_ctl');if(t){S=JSON.parse(t);try{const o=await rpc('is_owner',{});if(o===true){start();return;}}catch(e){}S=null;save();}}catch(e){}
+})();
+</script>
+</body>
+</html>
