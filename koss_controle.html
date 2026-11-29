@@ -11,17 +11,25 @@
 h1{margin:0;font-size:1.3rem}.gold{color:#d4af37}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;margin-bottom:12px}
-input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:1rem;margin:4px 0 10px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font:inherit;font-size:1rem;margin:4px 0 10px}
 label{font-size:.8rem;color:#94a3b8;font-weight:700}
 button{border:0;border-radius:10px;padding:10px 12px;font-weight:800;font-size:.85rem;cursor:pointer;background:#334155;color:#fff}
 button.p{background:#d4af37;color:#0f172a}button.g{background:#16a34a}button.r{background:#dc2626}button.w{width:100%;padding:13px;font-size:1rem}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .k{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:10px;text-align:center}.k b{display:block;font-size:1.4rem}.k span{font-size:.7rem;color:#94a3b8}
-.bd{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:800}
-.ok{background:#14532d;color:#bbf7d0}.ex{background:#7f1d1d;color:#fecaca}.of{background:#78350f;color:#fde68a}.no{background:#334155;color:#cbd5e1}
+.bd{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.72rem;font-weight:800;white-space:nowrap}
+.ok{background:#14532d;color:#bbf7d0}.of{background:#78350f;color:#fde68a}.un{background:#dc2626;color:#fff}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.m{font-size:.8rem;color:#94a3b8;margin-top:3px}
 .msg{min-height:20px;font-weight:700;font-size:.9rem;margin:6px 0}.hide{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.chip{white-space:nowrap}.chip.on{background:#d4af37;color:#0f172a}
+.shop{font-size:1.02rem}.kc{display:inline-block;background:#0f172a;border:1px solid #475569;border-radius:999px;padding:2px 8px;font-size:.7rem;margin:4px 4px 0 0}
+a{color:#7dd3fc}
+.ov{position:fixed;inset:0;background:rgba(2,6,23,.88);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto}
+.ov .box{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;width:100%;max-width:560px;margin:auto}
+#thread{height:50vh;overflow:auto;background:#0f172a;border-radius:10px;padding:8px;margin:8px 0}
+.b{max-width:85%;padding:7px 10px;border-radius:12px;margin:4px 0;white-space:pre-wrap;word-break:break-word;font-size:.9rem}
+.b small{display:block;font-size:.66rem;opacity:.7;margin-top:2px}
+.b.me{background:#d4af37;color:#0f172a;margin-left:auto}.b.them{background:#334155;margin-right:auto}
 </style>
 </head>
 <body>
@@ -36,16 +44,38 @@ button.p{background:#d4af37;color:#0f172a}button.g{background:#16a34a}button.r{b
 </div>
 <div id="app" class="hide">
   <div class="top"><h1><span class="gold">KOSS</span> Contrôle</h1><div><button onclick="load()">↻</button> <button onclick="logout()">Quitter</button></div></div>
-  <div class="kp" id="kp"></div>
-  <input id="q" placeholder="Rechercher un e-mail…" oninput="render()">
+  <div class="card"><strong>🔑 Code d’accès au site</strong>
+  <p class="m" id="scStat">Chargement…</p>
+  <input id="scIn" type="text" autocomplete="off" placeholder="Nouveau code d’accès (un seul pour tout le site)">
+  <div class="msg" id="scMsg"></div>
+  <button class="p" onclick="saveSiteCode()">Enregistrer le code</button>
+  <p class="m">Ce code est demandé à l’ouverture de KOSS sur chaque appareil. Il remplace les anciens codes 1234 et 5678. Il est stocké chiffré : vous ne pourrez pas le relire, notez-le.</p></div>
+<div class="kp" id="kp"></div>
+  <input id="q" placeholder="Rechercher : boutique, e-mail, téléphone…" oninput="render()">
   <div class="chips" id="chips"></div>
+  <div class="row" style="margin:0 0 10px"><button class="p" onclick="openBroadcast()">📢 Écrire à toutes les entreprises</button></div>
   <div class="msg" id="amsg"></div>
   <div id="list"></div>
 </div>
 </div>
+<div class="ov" id="thov"><div class="box">
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong id="thTitle"></strong><button onclick="closeThread()">Fermer</button></div>
+  <div id="thSub" class="m"></div>
+  <div id="thread"></div>
+  <textarea id="thIn" rows="2" maxlength="2000" placeholder="Écrire à cette entreprise…"></textarea>
+  <div class="msg" id="thMsg" style="color:#fca5a5"></div>
+  <button class="p w" id="thBtn" onclick="sendThread()">Envoyer</button>
+</div></div>
+<div class="ov" id="bcov"><div class="box">
+  <strong>📢 Message à toutes les entreprises</strong>
+  <p class="m">Le message sera envoyé dans la messagerie de chaque entreprise (sauf la vôtre).</p>
+  <textarea id="bcIn" rows="4" maxlength="2000" placeholder="Votre annonce…"></textarea>
+  <div class="msg" id="bcMsg" style="color:#fca5a5"></div>
+  <div class="row"><button class="p" id="bcBtn" onclick="sendBroadcast()">Envoyer à tous</button><button onclick="document.getElementById('bcov').style.display='none'">Annuler</button></div>
+</div></div>
 <script>
 const CLOUD={url:'https://eusznzffowdzmdpsjgwg.supabase.co',key:'sb_publishable_PJ2onDfl8Xy7fdcO4tC6Xg_JH4jPzft'};
-let S=null,CL=[],FILTER='all';
+let S=null,CL=[],FILTER='all',TH=null,thTimer=null;
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){try{S?localStorage.setItem('koss_ctl',JSON.stringify(S)):localStorage.removeItem('koss_ctl');}catch(e){}}
@@ -58,7 +88,7 @@ async function auth(path,body){
 function toSess(j){return{at:j.access_token,rt:j.refresh_token,email:(j.user&&j.user.email)||''};}
 async function rpc(name,args,retry){
   const r=await fetch(CLOUD.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:CLOUD.key,Authorization:'Bearer '+S.at,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
-  if(r.status===401&&!retry){const j=await auth('token?grant_type=refresh_token',{refresh_token:S.rt});S=toSess(j);S.email=S.email||'';save();return rpc(name,args,true);}
+  if(r.status===401&&!retry){const j=await auth('token?grant_type=refresh_token',{refresh_token:S.rt});S=toSess(j);save();return rpc(name,args,true);}
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null;}catch(e){}
   if(!r.ok)throw new Error((j&&(j.message||j.hint))||t||('HTTP '+r.status));
   return j;
@@ -69,43 +99,101 @@ async function doLogin(){
     const j=await auth('token?grant_type=password',{email:$('em').value.trim().toLowerCase(),password:$('pw').value});
     S=toSess(j);
     const own=await rpc('is_owner',{});
-    if(own!==true){S=null;save();$('lmsg').textContent='Ce compte n’est pas propriétaire.';b.disabled=false;return;}
+    if(own!==true){S=null;save();$('lmsg').textContent='Ce compte n’est pas administrateur général.';b.disabled=false;return;}
     save();$('pw').value='';start();
-  }catch(e){$('lmsg').textContent=/Invalid login/i.test(e.message)?'E-mail ou mot de passe incorrect.':/fetch|network/i.test(e.message)?'Pas de connexion internet.':e.message;}
+  }catch(e){$('lmsg').textContent=/Invalid login/i.test(e.message)?'E-mail ou mot de passe incorrect.':/fetch|network|Load failed/i.test(e.message)?'Pas de connexion internet.':e.message;}
   b.disabled=false;
 }
-function logout(){S=null;save();CL=[];$('app').classList.add('hide');$('login').classList.remove('hide');}
-function start(){$('login').classList.add('hide');$('app').classList.remove('hide');load();}
-async function load(){
-  $('amsg').style.color='#94a3b8';$('amsg').textContent='Chargement…';
-  try{CL=await rpc('owner_list_clients',{})||[];$('amsg').textContent='';render();}
-  catch(e){$('amsg').style.color='#fca5a5';$('amsg').textContent=/forbidden/.test(e.message)?'Accès refusé.':'Erreur : '+e.message;}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('koss-site|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function siteStatus(){
+  try{const d=await rpc('owner_site_code_status',{});$('scStat').textContent=d?'✅ Code défini le '+fdt(d)+'.':'⚠️ Aucun code défini : l’accès au site est libre.';}
+  catch(e){$('scStat').textContent='Fonction non activée (exécutez koss_admin3.sql).';}
 }
-function status(c){return c.blocked?['of','Bloquée']:['ok','Active'];}
+async function saveSiteCode(){
+  const v=$('scIn').value.trim(),m=$('scMsg');m.style.color='#fca5a5';
+  if(!/^\S{4,20}$/.test(v)){m.textContent='4 à 20 caractères, sans espace.';return;}
+  if(!confirm('Changer le code d’accès au site ? Tous les appareils devront entrer le nouveau code.'))return;
+  try{await rpc('owner_set_site_code',{p_hash:await sha(v)});$('scIn').value='';m.style.color='#86efac';m.textContent='Code enregistré. Notez-le : '+v;siteStatus();}
+  catch(e){m.textContent='Erreur : '+e.message;}
+}
+function logout(){S=null;save();CL=[];closeThread();$('app').classList.add('hide');$('login').classList.remove('hide');}
+function start(){$('login').classList.add('hide');$('app').classList.remove('hide');load();siteStatus();setInterval(()=>{if(S&&document.visibilityState==='visible'&&!TH)load(true);},30000);}
 const fd=d=>d?new Date(d).toLocaleDateString('fr-FR'):'—';
 const fdt=d=>d?new Date(d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const KN={boissons:'Boissons',alimentation:'Alimentation',vrac:'Huile/farine/grains',frais:'Poisson/viande',fruits:'Fruits/légumes',boulangerie:'Boulangerie',telephones:'Téléphones',accessoires_tel:'Accessoires tél.',electromenager:'Électroménager',informatique:'Informatique',cosmetiques:'Cosmétiques',pharmacie:'Pharmacie',quincaillerie:'Quincaillerie',electricite:'Électricité/plomberie',maison:'Maison',vetements:'Vêtements',chaussures:'Chaussures',bijoux:'Bijoux',papeterie:'Papeterie',auto:'Pièces auto',agri:'Agriculture',bebe:'Bébé/jouets',energie:'Énergie',general:'Général'};
+async function load(silent){
+  if(!silent){$('amsg').style.color='#94a3b8';$('amsg').textContent='Chargement…';}
+  try{CL=await rpc('owner_list_clients',{})||[];if(!silent)$('amsg').textContent='';render();}
+  catch(e){$('amsg').style.color='#fca5a5';$('amsg').textContent=/forbidden/.test(e.message)?'Accès refusé.':'Erreur : '+e.message;}
+}
+const title=c=>c.shop_name||c.email;
 function render(){
-  const bl=CL.filter(c=>c.blocked).length,on=CL.filter(c=>Number(c.sessions)>0&&!c.blocked).length;
-  $('kp').innerHTML=[['Entreprises',CL.length],['Actives',CL.length-bl],['Bloquées',bl],['Appareils connectés',CL.reduce((n,c)=>n+Number(c.sessions||0),0)],['Avec session',on]].map(x=>`<div class="k"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
-  $('chips').innerHTML=[['all','Toutes'],['ok','Actives'],['of','Bloquées']].map(x=>`<button class="chip ${FILTER===x[0]?'on':''}" onclick="FILTER='${x[0]}';render()">${x[1]}</button>`).join('');
+  const bl=CL.filter(c=>c.blocked).length,un=CL.reduce((n,c)=>n+Number(c.unread||0),0);
+  $('kp').innerHTML=[['Entreprises',CL.length],['Actives',CL.length-bl],['Bloquées',bl],['Messages non lus',un],['Appareils connectés',CL.reduce((n,c)=>n+Number(c.sessions||0),0)]].map(x=>`<div class="k"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+  $('chips').innerHTML=[['all','Toutes'],['ok','Actives'],['of','Bloquées'],['un','Non lus']].map(x=>`<button class="chip ${FILTER===x[0]?'on':''}" onclick="FILTER='${x[0]}';render()">${x[1]}</button>`).join('');
   const q=$('q').value.trim().toLowerCase();
-  const rows=CL.filter(c=>(FILTER==='all'||status(c)[0]===FILTER)&&(!q||String(c.email).toLowerCase().includes(q)));
-  $('list').innerHTML=rows.length?rows.map(c=>{const s=status(c);return`<div class="card" data-u="${esc(c.user_id)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="word-break:break-all">${esc(c.email)}</strong><span class="bd ${s[0]}">${s[1]}</span></div>
+  const rows=CL.filter(c=>(FILTER==='all'||(FILTER==='ok'&&!c.blocked)||(FILTER==='of'&&c.blocked)||(FILTER==='un'&&Number(c.unread)>0))&&(!q||[c.email,c.shop_name,c.phone].join(' ').toLowerCase().includes(q)));
+  $('list').innerHTML=rows.length?rows.map(c=>{
+    const dg=String(c.phone||'').replace(/\D/g,''),u=Number(c.unread||0);
+    return`<div class="card" data-u="${esc(c.user_id)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong class="shop">${esc(title(c))}</strong><span class="bd ${c.blocked?'of':'ok'}">${c.blocked?'Bloquée':'Active'}</span></div>
+${c.shop_name?`<div class="m">${esc(c.email)}</div>`:'<div class="m">Nom de boutique non renseigné</div>'}
+<div class="m">${c.phone?`📞 <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>${dg?` · <a href="https://wa.me/${dg}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:'📞 Téléphone non renseigné'}</div>
+${(c.kinds&&c.kinds.length)?c.kinds.map(k=>`<span class="kc">${esc(KN[k]||k)}</span>`).join(''):''}
 <div class="m">Inscrite le ${fd(c.created_at)} · Dernière connexion ${fdt(c.last_sign_in)}</div>
 <div class="m">Dernière activité ${fdt(c.last_seen)} · ${c.sessions} appareil(s) connecté(s) · ${c.records} enregistrements</div>${c.note?`<div class="m">Note : ${esc(c.note)}</div>`:''}
-<div class="row">${c.blocked?`<button class="g" onclick="setBlock('${esc(c.user_id)}',false)">Débloquer</button>`:`<button class="r" onclick="setBlock('${esc(c.user_id)}',true)">Bloquer</button>`}<button onclick="note('${esc(c.user_id)}')">Note</button></div></div>`;}).join(''):'<p class="m">Aucune entreprise.</p>';
+<div class="row"><button class="p" onclick="openThread('${esc(c.user_id)}')">💬 Messages${u?` <span class="bd un">${u}</span>`:''}</button>${c.blocked?`<button class="g" onclick="setBlock('${esc(c.user_id)}',false)">Débloquer</button>`:`<button class="r" onclick="setBlock('${esc(c.user_id)}',true)">Bloquer</button>`}<button onclick="note('${esc(c.user_id)}')">Note</button><button onclick="revoke('${esc(c.user_id)}')">Fermer les sessions</button><button class="r" onclick="delAcc('${esc(c.user_id)}')">Supprimer</button></div></div>`;}).join(''):'<p class="m">Aucune entreprise.</p>';
 }
 const byId=id=>CL.find(c=>c.user_id===id);
-async function apply(id,blocked,note,okMsg){
-  try{await rpc('owner_set_block',{p_user:id,p_blocked:blocked,p_note:note});await load();$('amsg').style.color='#86efac';$('amsg').textContent=okMsg;}
-  catch(e){$('amsg').style.color='#fca5a5';$('amsg').textContent=/self_block/.test(e.message)?'Vous ne pouvez pas bloquer votre propre compte.':'Erreur : '+e.message;}
-}
+function say(t,bad){$('amsg').style.color=bad?'#fca5a5':'#86efac';$('amsg').textContent=t;}
+async function act(fn,okMsg){try{await fn();await load(true);say(okMsg);}catch(e){say(/self_block/.test(e.message)?'Vous ne pouvez pas bloquer votre propre compte.':/self_delete/.test(e.message)?'Ce compte ne peut pas être supprimé (administrateur général).':'Erreur : '+e.message,true);}}
 function setBlock(id,on){
   const c=byId(id);
-  if(!confirm((on?'BLOQUER l’accès en ligne de ':'Débloquer ')+c.email+' ?'+(on?'\nSes appareils ne pourront plus synchroniser. Ses données restent sur ses appareils.':'')))return;
-  apply(id,on,c.note||null,on?'Entreprise bloquée.':'Entreprise débloquée.');
+  if(!confirm((on?'BLOQUER l’accès en ligne de ':'Débloquer ')+title(c)+' ?'+(on?'\nSes appareils ne pourront plus synchroniser. Ses données restent sur ses appareils. Il pourra toujours vous écrire.':'')))return;
+  act(()=>rpc('owner_set_block',{p_user:id,p_blocked:on,p_note:c.note||null}),on?'Entreprise bloquée.':'Entreprise débloquée.');
 }
-function note(id){const c=byId(id);const v=prompt('Note (ex : nom de l’entreprise, raison du blocage) :',c.note||'');if(v===null)return;apply(id,!!c.blocked,v.trim()||null,'Note enregistrée.');}
+function note(id){const c=byId(id);const v=prompt('Note (ex : raison du blocage, paiement reçu) :',c.note||'');if(v===null)return;act(()=>rpc('owner_set_block',{p_user:id,p_blocked:!!c.blocked,p_note:v.trim()||null}),'Note enregistrée.');}
+function revoke(id){const c=byId(id);if(!confirm('Fermer toutes les sessions de '+title(c)+' ?\nSes appareils devront se reconnecter avec l’e-mail et le mot de passe.'))return;act(()=>rpc('owner_revoke_sessions',{p_user:id}),'Sessions fermées.');}
+function delAcc(id){
+  const c=byId(id);
+  if(!confirm('SUPPRIMER DÉFINITIVEMENT le compte de '+title(c)+' ?\nToutes ses données en ligne seront effacées. Cette action est irréversible.'))return;
+  const v=prompt('Pour confirmer, retapez l’e-mail du compte :\n'+c.email);
+  if(v===null)return;if(v.trim().toLowerCase()!==String(c.email).toLowerCase()){say('E-mail différent : suppression annulée.',true);return;}
+  act(()=>rpc('owner_delete_account',{p_user:id}),'Compte supprimé.');
+}
+// ---- messagerie
+async function openThread(id){
+  TH=id;const c=byId(id);
+  $('thTitle').textContent=title(c);$('thSub').textContent=(c.phone?c.phone+' · ':'')+c.email;$('thMsg').textContent='';$('thIn').value='';
+  $('thov').style.display='flex';$('thread').dataset.init='';await refreshThread(true);
+  clearInterval(thTimer);thTimer=setInterval(()=>refreshThread(false),8000);
+}
+async function refreshThread(first){
+  if(!TH)return;
+  try{
+    const rows=await rpc('owner_messages',{p_user:TH})||[];
+    const th=$('thread'),atEnd=th.scrollHeight-th.scrollTop-th.clientHeight<40;
+    th.innerHTML=rows.length?rows.map(m=>`<div class="b ${m.from_owner?'me':'them'}">${esc(m.body)}<small>${m.from_owner?'Vous':'Boutique'} · ${esc(fdt(m.created_at))}</small></div>`).join(''):'<p class="m" style="text-align:center">Aucun message. Écrivez le premier.</p>';
+    if(first||atEnd||!th.dataset.init){th.scrollTop=th.scrollHeight;th.dataset.init='1';}
+    if(rows.some(m=>!m.from_owner&&!m.read_at)){await rpc('owner_mark_read',{p_user:TH});load(true);}
+  }catch(e){$('thMsg').textContent='Erreur : '+e.message;}
+}
+async function sendThread(){
+  const t=$('thIn').value.trim();if(!t||!TH)return;
+  const b=$('thBtn');b.disabled=true;
+  try{await rpc('owner_send_message',{p_user:TH,p_body:t});$('thIn').value='';$('thMsg').textContent='';await refreshThread(true);}
+  catch(e){$('thMsg').textContent='Erreur : '+e.message;}
+  b.disabled=false;
+}
+function closeThread(){TH=null;clearInterval(thTimer);$('thov').style.display='none';load(true);}
+function openBroadcast(){$('bcIn').value='';$('bcMsg').textContent='';$('bcov').style.display='flex';}
+async function sendBroadcast(){
+  const t=$('bcIn').value.trim();if(!t){$('bcMsg').textContent='Écrivez un message.';return;}
+  if(!confirm('Envoyer ce message à toutes les entreprises ?'))return;
+  const b=$('bcBtn');b.disabled=true;
+  try{const n=await rpc('owner_broadcast',{p_body:t});$('bcov').style.display='none';say('Message envoyé à '+n+' entreprise(s).');load(true);}
+  catch(e){$('bcMsg').textContent='Erreur : '+e.message;}
+  b.disabled=false;
+}
 (async function(){
   try{const t=localStorage.getItem('koss_ctl');if(t){S=JSON.parse(t);try{const o=await rpc('is_owner',{});if(o===true){start();return;}}catch(e){}S=null;save();}}catch(e){}
 })();

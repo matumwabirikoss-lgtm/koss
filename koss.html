@@ -111,6 +111,23 @@ html.dark .theme-option span{color:#cbd5e1}
 html.dark .btn-primary,html.dark .seg.on,html.dark .nav button.active{background:var(--accent);color:#111827;border-color:var(--accent)}
 html.dark .toast{background:#e5e7eb;color:#0f172a}
 html.dark .field label{color:#cbd5e1}html.dark .muted,html.dark .hint{color:#94a3b8}
+.kind-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 12px}
+.kind-card{border:2px solid var(--border);border-radius:12px;padding:10px;cursor:pointer;background:#fff;text-align:left;position:relative;color:var(--text,#0f172a)}
+.kind-card.on{border-color:var(--accent);background:#fffbeb}
+.kind-card .ki{font-size:1.4rem}.kind-card b{display:block;font-size:.86rem;margin-top:2px}.kind-card small{display:block;color:var(--muted);font-size:.72rem;line-height:1.25;margin-top:2px}
+.kind-card .kn{position:absolute;top:6px;right:8px;background:var(--accent);color:#fff;border-radius:999px;font-size:.7rem;font-weight:800;padding:1px 7px}
+.kind-grp{font-weight:800;font-size:.75rem;color:var(--muted);text-transform:uppercase;margin:12px 0 4px;letter-spacing:.4px}
+.kchip{display:inline-block;background:#fffbeb;border:1px solid var(--accent);border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:700;margin:0 6px 6px 0}
+html.dark .kind-card{background:#0f1a2e}html.dark .kind-card.on{background:#3b2f0a}html.dark .kchip{background:#3b2f0a}
+.nav button[data-unread]{position:relative}
+.nav button[data-unread]::after{content:attr(data-unread);position:absolute;top:2px;right:2px;background:#dc2626;color:#fff;border-radius:999px;font-size:.62rem;font-weight:800;padding:1px 6px}
+.cbub{max-width:85%;padding:7px 10px;border-radius:12px;margin:4px 0;font-size:.88rem;white-space:pre-wrap;word-break:break-word}
+.cbub small{display:block;font-size:.66rem;opacity:.7;margin-top:2px}
+.cbub.them{background:#e2e8f0;color:#0f172a;margin-right:auto}.cbub.me{background:#d4af37;color:#0f172a;margin-left:auto}
+html.dark .cbub.them{background:#334155;color:#e2e8f0}
+.kpi{position:relative}
+.kpi .eye{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:1.15rem;cursor:pointer;padding:4px 6px;line-height:1}
+.kpi.masked .value{letter-spacing:.2em}
 .prof-btn{font-size:.8rem;font-weight:800;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;cursor:pointer;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prof-btn.on{background:#16a34a;border-color:#16a34a}
 .sync-chip{font-size:.78rem;font-weight:700;padding:7px 11px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--muted);cursor:pointer}
 .sync-chip.ok{color:#166534;background:#dcfce7;border-color:#86efac}.sync-chip.sync{color:#1e40af;background:#dbeafe;border-color:#93c5fd}
@@ -149,6 +166,64 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
   </div>
 </div>
 
+<div class="lock-screen" id="siteScreen" style="display:none;z-index:3100"><div class="lock-card">
+  <h2>KOSS</h2>
+  <p>Entrez le code d’accès au site.</p>
+  <input id="siteInput" type="password" autocomplete="off" placeholder="Code d’accès au site" onkeydown="if(event.key==='Enter')siteSubmit()">
+  <p id="siteMsg" style="margin:0 0 8px;min-height:1.3em;font-weight:700;color:#dc2626;font-size:.9rem"></p>
+  <button class="btn btn-primary" style="width:100%" onclick="siteSubmit()">Valider</button>
+</div></div>
+
+<div class="lock-screen" id="roleScreen" style="display:none;z-index:3050"><div class="lock-card">
+  <h2>Bienvenue</h2>
+  <p>Vous êtes :</p>
+  <button class="btn btn-primary" style="width:100%;margin-bottom:10px;padding:14px" onclick="roleAdmin()">👑 Administrateur (patron)</button>
+  <button class="btn btn-outline" style="width:100%;padding:14px" onclick="roleSeller()">🛒 Vendeur</button>
+  <p style="margin:12px 0 0;font-size:.8rem;opacity:.8">Le patron crée le profil de la boutique. Le vendeur rejoint la boutique de son patron.</p>
+</div></div>
+
+<div class="lock-screen" id="setupScreen" style="display:none;z-index:3050"><div class="lock-card">
+  <h2>Code administrateur</h2>
+  <p>Créez votre code administrateur. Il donne accès à tout et sert aussi à confirmer les actions sensibles. Gardez-le secret.</p>
+  <input id="setupC1" type="password" autocomplete="off" placeholder="Code (4 à 12 caractères)">
+  <input id="setupC2" type="password" autocomplete="off" placeholder="Confirmer le code" style="margin-top:8px">
+  <p id="setupMsg" style="margin:8px 0;min-height:1.3em;font-weight:700;color:#dc2626;font-size:.9rem"></p>
+  <button class="btn btn-primary" style="width:100%" onclick="setupSave()">Enregistrer et entrer</button>
+</div></div>
+
+<div class="lock-screen" id="sellerScreen" style="display:none;z-index:3050"><div class="lock-card">
+  <h2>Compte vendeur</h2>
+  <div id="slForm">
+    <p>Entrez l’e-mail de votre patron et choisissez votre code vendeur. Votre patron devra confirmer.</p>
+    <input id="slBoss" type="email" autocomplete="off" placeholder="E-mail du patron">
+    <input id="slName" autocomplete="off" placeholder="Votre nom" style="margin-top:8px">
+    <input id="slC1" type="password" autocomplete="off" placeholder="Votre code vendeur (4 à 12 caractères)" style="margin-top:8px">
+    <input id="slC2" type="password" autocomplete="off" placeholder="Confirmer le code" style="margin-top:8px">
+    <button class="btn btn-primary" style="width:100%;margin-top:10px" onclick="sellerSend()">Envoyer la demande</button>
+  </div>
+  <div id="slWait" style="display:none"><p id="slWaitText">⏳ En attente de la confirmation de votre patron…</p></div>
+  <p id="slMsg" style="margin:8px 0;min-height:1.3em;font-weight:700;color:#dc2626;font-size:.9rem"></p>
+  <button class="btn btn-outline" style="width:100%" onclick="sellerBack()">Retour</button>
+</div></div>
+
+<div class="modal" id="memberModal">
+  <div class="modal-card">
+    <h3>Demandes de vendeurs</h3>
+    <p>Ces personnes demandent à rejoindre votre boutique.</p>
+    <div id="memberModalList"></div>
+    <div class="modal-actions"><button class="btn btn-outline" onclick="document.getElementById('memberModal').classList.remove('show')">Plus tard</button></div>
+  </div>
+</div>
+
+<div class="modal" id="revealModal">
+  <div class="modal-card">
+    <h3 id="revealTitle">Afficher la valeur</h3>
+    <p id="revealText">Entrez votre code.</p>
+    <input id="revealInput" type="password" inputmode="numeric" placeholder="Votre code" autocomplete="off" oninput="autoReveal()">
+    <div class="modal-actions"><button class="btn btn-outline" onclick="closeReveal()">Annuler</button></div>
+  </div>
+</div>
+
 <div class="modal" id="adminModal">
   <div class="modal-card">
     <h3>Code administrateur requis</h3>
@@ -170,7 +245,7 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
       </div>
       <div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 id="brandName">KOSS</h1><button id="profBtn" class="prof-btn" type="button" onclick="openProfile()" style="display:none">＋ Profil</button></div><p id="shopName">Gestion commerciale simple, organisée et maîtrisée</p></div>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="header-badge">Version 6.4 · Profil en ligne</div><button id="syncChip" class="sync-chip" onclick="cloudChipClick()" style="display:none"></button><button class="btn btn-outline btn-sm" onclick="lockApp()">🔒 Verrouiller</button></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="header-badge">Version 7.3 · Accès</div><button id="syncChip" class="sync-chip" onclick="cloudChipClick()" style="display:none"></button><button class="btn btn-outline btn-sm" onclick="lockApp()">🔒 Verrouiller</button></div>
   </div>
 </header>
 
@@ -197,11 +272,11 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
     <div class="page-title"><div><h2>Tableau de bord</h2><p>Vue rapide de votre activité commerciale.</p></div></div>
     <div class="card" id="backupBanner" style="display:none;margin-bottom:16px;border-color:#f59e0b"></div>
     <div class="grid kpis">
-      <div class="card kpi"><div class="label">Produits enregistrés</div><div class="value" id="kpiProducts">0</div><div class="sub">Références actives</div></div>
-      <div class="card kpi"><div class="label">Unités en stock</div><div class="value" id="kpiStock">0</div><div class="sub">Toutes unités de base confondues</div></div>
-      <div class="card kpi" id="kpiStockValueCard"><div class="label">Valeur du stock</div><div class="value" id="kpiStockValue">0,00 $</div><div class="sub" id="kpiStockValueCdf">0,00 FC</div></div>
-      <div class="card kpi"><div class="label">Ventes aujourd’hui</div><div class="value" id="kpiSalesCount">0</div><div class="sub">Opérations enregistrées</div></div>
-      <div class="card kpi" id="kpiSalesValueCard"><div class="label">Valeur des ventes du jour</div><div class="value" id="kpiSalesUsd">0,00 $</div><div class="sub" id="kpiSalesCdf">0,00 FC</div></div>
+      <div class="card kpi" data-kpi="products" data-lvl="s"><div class="label">Produits enregistrés</div><div class="value" id="kpiProducts">0</div><div class="sub">Références actives</div></div>
+      <div class="card kpi" data-kpi="stock" data-lvl="s"><div class="label">Unités en stock</div><div class="value" id="kpiStock">0</div><div class="sub">Toutes unités de base confondues</div></div>
+      <div class="card kpi" id="kpiStockValueCard" data-kpi="stockval" data-lvl="a"><div class="label">Valeur du stock</div><div class="value" id="kpiStockValue">0,00 $</div><div class="sub" id="kpiStockValueCdf">0,00 FC</div></div>
+      <div class="card kpi" data-kpi="salescount" data-lvl="s"><div class="label">Ventes aujourd’hui</div><div class="value" id="kpiSalesCount">0</div><div class="sub">Opérations enregistrées</div></div>
+      <div class="card kpi" id="kpiSalesValueCard" data-kpi="salesval" data-lvl="s"><div class="label">Valeur des ventes du jour</div><div class="value" id="kpiSalesUsd">0,00 $</div><div class="sub" id="kpiSalesCdf">0,00 FC</div></div>
     </div>
     <div class="card" id="lowStockCard" style="margin-top:16px;display:none"><h3 style="margin:0 0 10px">Stocks à surveiller</h3><div id="lowStockList"></div></div>
     <div class="card" style="margin-top:16px">
@@ -224,6 +299,8 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
         <form id="productForm">
           <input type="hidden" id="editProductId">
           <div class="form-grid">
+            <div class="field full"><label for="productKind">Type de produit</label><select id="productKind" onchange="onKindChange()"></select><div class="hint" id="kindHint"></div></div>
+            <div id="kindFields" style="display:contents"></div>
             <div class="field full"><label for="productName">Nom du produit</label><input id="productName" required placeholder="Ex. Coca-Cola"></div>
             <div class="field full" id="barcodeField" style="display:none"><label for="productBarcode">Code-barres (facultatif)</label><input id="productBarcode" placeholder="Scannez ou saisissez le code" autocomplete="off"><div class="hint">Sert à retrouver le produit à la vente avec un lecteur de codes-barres.</div></div>
             <div class="field">
@@ -300,6 +377,7 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
         </form>
       </div>
       <div class="card">
+        <div id="brandView"></div>
         <input class="search" id="productSearch" placeholder="Rechercher un produit ou une catégorie…" oninput="renderProducts()">
         <div class="table-wrap"><table><thead><tr><th>Produit</th><th>Stock gros</th><th>Stock détail</th><th>Prix gros</th><th>Prix détail</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div>
       </div>
@@ -451,6 +529,20 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
   <button class="btn btn-primary" id="pfBtn" style="width:100%;margin-bottom:8px" onclick="pfSubmit()">Se connecter</button>
   </div>
   <button class="btn btn-outline" id="pfSkip" style="width:100%" onclick="pfSkip()">Continuer sans profil (cet appareil seulement)</button>
+</div></div>
+
+<div class="profile-screen" id="kindScreen" style="z-index:2900;align-items:flex-start"><div class="lock-card" style="max-width:560px;text-align:left;margin:auto">
+  <h2 style="margin:0 0 6px">Votre boutique</h2>
+  <p class="muted" style="margin:0 0 12px;font-size:.9rem">Choisissez ce que vous vendez. KOSS adapte la fiche produit, le stock, les achats, les ventes et les reçus. Vous pouvez choisir plusieurs catégories ; la première sera la principale.</p>
+  <div class="form-grid">
+    <div class="field"><label for="kName">Nom de la boutique</label><input id="kName" placeholder="Ex. Boutique Amani"></div>
+    <div class="field"><label for="kPhone">Téléphone</label><input id="kPhone" inputmode="tel" placeholder="Ex. +243 …"></div>
+  </div>
+  <input id="kSearch" placeholder="🔎 Rechercher : téléphone, huile, pharmacie, habits…" oninput="renderKindPicker()" style="margin-top:12px">
+  <div id="kGrid"></div>
+  <div id="kMsg" style="font-weight:700;font-size:.9rem;min-height:20px;margin:4px 0;color:#dc2626"></div>
+  <button class="btn btn-primary" style="width:100%;margin-bottom:8px" type="button" onclick="kindSave()">Valider</button>
+  <button class="btn btn-outline" style="width:100%" type="button" onclick="kindLater()">Plus tard</button>
 </div></div>
 
 <div class="scan-modal" id="scanModal"><video id="scanVideo" playsinline muted></video><div id="scanMsg" style="color:#fff;font-weight:700;text-align:center">Pointez le code-barres vers la caméra.</div><button class="btn btn-accent" type="button" onclick="closeScanner()">Terminer</button></div>
@@ -621,6 +713,8 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
           <div class="form-grid">
             <div class="field"><label for="settingBusiness">Nom de l’entreprise</label><input id="settingBusiness" value="KOSS" readonly></div>
             <div class="field"><label for="settingShop">Nom de la boutique</label><input id="settingShop"></div>
+            <div class="field"><label for="settingPhone">Téléphone de la boutique</label><input id="settingPhone" inputmode="tel" placeholder="Ex. +243 …"></div>
+            <div class="field full"><label>Catégories de la boutique</label><div id="settingKinds" style="margin:4px 0 8px"></div><button class="btn btn-outline btn-sm" type="button" onclick="openKindPicker()">Choisir / modifier les catégories</button><div class="hint">Elles adaptent la fiche produit, le stock, les achats, les ventes et les reçus.</div></div>
             <div class="field"><label for="settingRate">Taux de change (1 USD en CDF)</label><input id="settingRate" type="number" min="1" step="1"><div class="hint">Le nouveau taux ne s’applique qu’aux opérations futures : chaque vente, achat, dépense ou dette garde le taux du jour où elle a été enregistrée.</div></div>
             <div class="field"><label for="settingLanguage">Langue de l’application</label><select id="settingLanguage"><option value="fr">Français</option><option value="en">English</option><option value="ln">Lingala</option><option value="sw">Swahili</option></select></div>
             <div class="field"><label for="settingWeekStart">Début de la semaine (rapports)</label><select id="settingWeekStart"><option value="1">Lundi</option><option value="0">Dimanche</option></select></div>
@@ -678,6 +772,23 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
           <h3>Profil et synchronisation</h3>
           <div id="cloudBox"></div>
         </div>
+        <div class="card settings-block" id="membersCard">
+          <h3>Vendeurs de la boutique</h3>
+          <p class="muted" style="font-size:.88rem;margin-top:0">Les vendeurs qui rejoignent votre boutique avec votre e-mail apparaissent ici. Confirmez ou refusez leur accès.</p>
+          <div id="membersList" class="muted" style="font-size:.9rem">Connectez le profil en ligne pour voir les demandes.</div>
+          <button class="btn btn-outline" style="margin-top:8px" onclick="membersLoad(true)">Actualiser</button>
+        </div>
+        <div class="card settings-block" id="chatCard">
+          <h3>Discuter avec C.O KOSS</h3>
+          <p class="muted" style="font-size:.88rem;margin-top:0">Une question, une plainte, un problème : écrivez directement à l’administrateur général de KOSS. Il vous répond ici.</p>
+          <div id="chatOff" class="muted" style="font-size:.9rem">Connectez le profil de la boutique (bouton « ＋ Profil » en haut) pour discuter avec le C.O KOSS.</div>
+          <div id="chatOn" style="display:none">
+            <div id="chatThread" style="max-height:280px;overflow:auto;border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px"></div>
+            <textarea id="chatInput" rows="2" maxlength="2000" placeholder="Écrivez votre message au C.O KOSS…" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:10px;font:inherit"></textarea>
+            <div class="form-actions"><button class="btn btn-primary" id="chatBtn" type="button" onclick="chatSend()">Envoyer</button></div>
+            <div id="chatMsg" class="hint"></div>
+          </div>
+        </div>
         <div class="card settings-block">
           <h3>Sauvegarde des données</h3>
           <p class="muted" style="font-size:.9rem;margin-top:0">Téléchargez régulièrement une copie de vos produits, ventes, achats, dépenses et paramètres.</p>
@@ -713,6 +824,14 @@ html.dark .sync-chip{background:#0f1a2e}html.dark .sync-chip.ok{background:#1453
       <p>Ces trois rubriques ne sont plus sur le tableau de bord : elles sont dans Paramètres, en bas, repliées. Touchez la flèche de la rubrique pour l’ouvrir ou la refermer.</p>
       <h4>Protection contre le piratage et la copie</h4>
       <p>Chaque profil est isolé côté serveur : un autre profil ne peut pas lire vos données. Les essais de codes faux bloquent temporairement l’accès, et l’application se verrouille seule après un temps d’inactivité. Au démarrage, KOSS vérifie que son programme n’a pas été modifié : Paramètres → Protection indique « vérifiée » ou affiche un avertissement rouge. Le propriétaire peut aussi limiter l’application à certaines adresses web autorisées. Aucune application ne peut être rendue totalement impossible à copier : la vraie protection est l’isolation des données par profil et le droit d’auteur.</p>
+      <h4>Catégories de la boutique</h4>
+      <p>Au premier accès administrateur, KOSS demande le nom et le téléphone de la boutique, puis ce que vous vendez : boissons, huile et farine, téléphones, cosmétiques, pharmacie, quincaillerie, vêtements, etc. Vous pouvez en choisir plusieurs (la première est la principale) et chercher par mot (« téléphone », « huile », « habits »). Plus tard : Paramètres → Identité du commerce → « Choisir / modifier les catégories ». Chaque catégorie adapte la fiche produit : un téléphone se saisit par marque, modèle, stockage et couleur (le nom se compose seul) et se vend à la pièce ; l’huile et la farine se saisissent en bidons ou sacs avec leur contenu (25 kg, 20 L). Dans « Produits et stock », le champ « Type de produit » permet d’ajouter un produit d’une autre catégorie. Pour les marques (téléphones, cosmétiques, chaussures…), la carte « Disponibles par marque » liste les modèles et les quantités (ex. iPhone 12 = 6 pièces). Les reçus de vente détaillent les quantités (« 2 sacs (50 kg) ») et peuvent porter une mention propre à la catégorie.</p>
+      <h4>Discuter avec C.O KOSS</h4>
+      <p>Paramètres → « Discuter avec C.O KOSS » : une messagerie directe avec l’administrateur général de KOSS, pour une question ou une plainte. Elle demande le profil en ligne connecté (bouton « ＋ Profil »). Une pastille rouge sur « Paramètres » signale un nouveau message. Le nom, le téléphone et les catégories de la boutique sont visibles par l’administrateur général, pour pouvoir vous joindre ; vos ventes, stocks et codes ne le sont jamais.</p>
+      <h4>Valeurs du tableau de bord</h4>
+      <p>Chaque valeur du tableau de bord est masquée (••••). Touchez l’icône 👁️ de la carte et entrez votre code. Produits enregistrés, unités en stock, ventes du jour et valeur des ventes : code vendeur ou administrateur. ⚠️ La valeur du stock (marchandise) : code administrateur uniquement. Les valeurs se masquent à nouveau au verrouillage.</p>
+      <h4>Code d’accès, administrateur et vendeur</h4>
+      <p>À l’ouverture, KOSS demande le code d’accès au site : un seul code, défini par l’administrateur général dans KOSS Contrôle. Les anciens codes 1234 et 5678 ne servent plus. Ensuite, l’application demande « Administrateur ou Vendeur ? ». <strong>Administrateur :</strong> connectez ou créez le profil de la boutique, puis créez votre code administrateur (il donne accès à tout, y compris la valeur du stock). <strong>Vendeur :</strong> connectez votre propre profil, entrez l’e-mail de votre patron, votre nom et votre code vendeur ; le patron confirme dans Paramètres → « Vendeurs de la boutique » (ou dans la fenêtre qui s’ouvre à son entrée). Le vendeur a un accès limité aux ventes et à quelques valeurs. Ensuite, chacun entre simplement son code : plus aucun compte à recréer. Le code administrateur est propre à chaque appareil.</p>
       <h4>Administrateur général</h4>
       <p>Le propriétaire de KOSS dispose d’une application distincte, « KOSS Contrôle », réservée à son compte administrateur général. Elle liste toutes les entreprises inscrites (date d’inscription, dernière connexion, dernière activité, nombre d’appareils connectés, quantité de données) et permet de bloquer ou de débloquer l’accès en ligne d’une entreprise. Quand une entreprise est bloquée, ses appareils ne synchronisent plus : la pastille indique « Accès suspendu » avec le motif. Ses données restent sur ses appareils et rien n’est perdu ; le déblocage rétablit la synchronisation. L’administrateur général ne voit jamais les ventes, stocks ou codes des entreprises.</p>
       <h4>Employés</h4>
@@ -782,7 +901,7 @@ const DB_NAME='koss_business_db';
 const DB_VERSION=1;
 const STORE_NAME='app_state';
 const LEGACY_KEY='koss_business_v1';
-const defaultState={products:[],sales:[],purchases:[],expenses:[],debts:[],employees:[],audit:[],reconciliations:[],debtPayments:[],reportLog:[],catalog:[],inventories:[],suppliers:[],orders:[],stockMoves:[],sync:{cursor:'',hashes:{},userId:''},settings:{mode:'light',barcodeEnabled:false,weekStart:1,lastBackup:'',businessName:'KOSS',shopName:'Ma boutique',rate:2800,theme:'blue',language:'fr',autoPrintReceipt:true,accessCode:'1234',accessCode2:'',financeCode:'5678',initialCapital:0,capitalCurrency:'USD'}};
+const defaultState={products:[],sales:[],purchases:[],expenses:[],debts:[],employees:[],audit:[],reconciliations:[],debtPayments:[],reportLog:[],catalog:[],inventories:[],suppliers:[],orders:[],stockMoves:[],sync:{cursor:'',hashes:{},userId:''},settings:{mode:'light',barcodeEnabled:false,weekStart:1,lastBackup:'',businessName:'KOSS',shopName:'Ma boutique',shopPhone:'',shopKinds:[],shopKind:'',rate:2800,theme:'blue',language:'fr',autoPrintReceipt:true,accessCode:'',accessCode2:'',financeCode:'',codeSetup:false,initialCapital:0,capitalCurrency:'USD'}};
 let state=JSON.parse(JSON.stringify(defaultState));
 let currentUser=null;
 let financeUnlocked=false;
@@ -925,11 +1044,14 @@ function logAudit(action,entity,entityId,description,oldValue,newValue){
   state.audit.push(entry);
 }
 function isEmployee(){return currentUser&&currentUser.type==='employee';}
+function codeOn(){return state.settings.codeSetup===true;}
+function aCode1(){return codeOn()?String(state.settings.accessCode||''):'';}
+function aCode2(){return codeOn()?String(state.settings.accessCode2||''):'';}
+function fCode(){return codeOn()?String(state.settings.financeCode||''):'';}
 function isAdminCode(code){
   const c=String(code||'').trim();
   if(!c)return false;
-  return c===String(state.settings.accessCode||'1234')
-    || (state.settings.accessCode2 && c===String(state.settings.accessCode2));
+  return !!c&&(c===aCode1()||(!!aCode2()&&c===aCode2()));
 }
 function applyAccessControl(){
   const restricted=['purchases','inventory','suppliers','cash','debts','reports','audit','tests','settings'];
@@ -938,8 +1060,6 @@ function applyAccessControl(){
   });
   const stockCard=document.getElementById('kpiStockValueCard');
   const salesCard=document.getElementById('kpiSalesValueCard');
-  if(stockCard)stockCard.style.display=isEmployee()?'none':'';
-  if(salesCard)salesCard.style.display=isEmployee()?'none':'';
   const pf=document.getElementById('productFormCard');if(pf)pf.style.display=isEmployee()?'none':'';
   const qa=document.getElementById('qaAddProduct');if(qa)qa.style.display=isEmployee()?'none':'';
   const tc=document.querySelector('#accStock .two-col');if(tc)tc.style.gridTemplateColumns=isEmployee()?'1fr':'';
@@ -978,6 +1098,7 @@ function goTo(tab){
   if(tab==='reports'){generateReport();renderReportLog();}
   if(tab==='audit')renderAudit();
   if(tab==='tests')renderTestResults();
+  if(tab==='settings')try{membersLoad(true);}catch(e){}
 }
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>goTo(b.dataset.tab)));
 let failCount=0,lockedUntil=0,idleTimer=null;
@@ -1033,8 +1154,10 @@ function autoAccess(){
   if(c.length>=maxLoginLen()){input.value='';registerFail('connexion');}
 }
 function unlockApp(){
+  if(currentUser&&currentUser.type==='admin')setTimeout(()=>{try{membersLoad();}catch(e){}},1500);
   document.getElementById('lockScreen').style.display='none';
   try{renderProfBtn();}catch(e){}
+  setTimeout(()=>{try{maybeAskKind();}catch(e){}},700);
   renderAll();
   showToast(currentUser.type==='admin'?'Bienvenue '+currentUser.name+'.':'Bienvenue. Accès employé.','success');
   renderCodeTargets();
@@ -1050,8 +1173,8 @@ function autoFinance(){
   const c=inp.value.trim();
   if(!c)return;
   if(lockedOut()){inp.value='';return;}
-  const code=String(state.settings.financeCode||'5678');
-  if(c===code){
+  const code=fCode()||aCode1()||'0000';
+  if(adminSlot(c)||(fCode()&&c===fCode())){
     inp.value='';failCount=0;financeUnlocked=true;
     document.getElementById('financeModal').classList.remove('show');
     showToast('Accès financier déverrouillé.','success');
@@ -1062,7 +1185,7 @@ function closeFinance(){pendingFinanceTab=null;document.getElementById('financeM
 function lockApp(){
   if(!currentUser)return;
   logAudit('Verrouillage','session','','Session verrouillée',null,null);saveState();
-  currentUser=null;financeUnlocked=false;pendingFinanceTab=null;
+  currentUser=null;financeUnlocked=false;pendingFinanceTab=null;kpiShown={};
   clearTimeout(idleTimer);
   closeFinance();closeManual();closeAdminModal();saleCart=[];
   if(settingsDirty){window.__pendingTheme=null;window.__pendingMode=null;applyTheme(state.settings.theme||'blue');clearSettingsDirty();}
@@ -1146,6 +1269,8 @@ function renderAll(){
   document.getElementById('shopName').textContent=state.settings.shopName||'Gestion commerciale simple, organisée et maîtrisée';
   document.getElementById('settingBusiness').value='KOSS';
   document.getElementById('settingShop').value=state.settings.shopName||'';
+  document.getElementById('settingPhone').value=state.settings.shopPhone||'';
+  try{renderSettingKinds();fillKindSelect();renderChat();}catch(e){console.error(e);}
   document.getElementById('settingRate').value=state.settings.rate||2800;
   document.getElementById('settingLanguage').value=state.settings.language||'fr';
   document.getElementById('settingAutoPrint').checked=state.settings.autoPrintReceipt!==false;
@@ -1162,6 +1287,47 @@ function renderAll(){
   applyLanguage();
   applyAccessControl();
 }
+
+let kpiShown={};
+function kpiLevelOk(lvl,c){
+  if(adminSlot(c))return true;
+  if(lvl==='a')return false;
+  return !!state.employees.find(e=>e.active&&String(e.code)===c);
+}
+function kpiMask(){
+  document.querySelectorAll('.kpi[data-kpi]').forEach(card=>{
+    const k=card.dataset.kpi,on=!!kpiShown[k];
+    card.classList.toggle('masked',!on);
+    let b=card.querySelector('.eye');
+    if(!b){b=document.createElement('button');b.className='eye';b.type='button';b.addEventListener('click',()=>(kpiShown[k]?kpiHide(k):openReveal(k)));card.appendChild(b);}
+    b.textContent=on?'🙈':'👁️';b.title=on?'Masquer':'Afficher';b.setAttribute('aria-label',b.title);
+    if(!on){card.querySelectorAll('.value,.sub[id]').forEach(el=>{el.textContent='••••';});}
+    const lbl=card.querySelector('.label');
+    if(lbl&&card.dataset.lvl==='a'&&!lbl.dataset.tag){lbl.dataset.tag='1';lbl.insertAdjacentHTML('beforeend',' <small style="font-weight:700;opacity:.7">· administrateur</small>');}
+  });
+}
+function kpiHide(k){delete kpiShown[k];renderDashboard();}
+let revealKey=null;
+function openReveal(k){
+  revealKey=k;
+  const lvl=document.querySelector('.kpi[data-kpi="'+k+'"]').dataset.lvl;
+  document.getElementById('revealTitle').textContent='Afficher la valeur';
+  document.getElementById('revealText').textContent=lvl==='a'?'⚠️ La valeur de la marchandise est réservée à l’administrateur. Entrez le code administrateur.':'Entrez votre code (vendeur ou administrateur).';
+  const i=document.getElementById('revealInput');i.value='';
+  document.getElementById('revealModal').classList.add('show');i.focus();
+}
+function closeReveal(){revealKey=null;document.getElementById('revealModal').classList.remove('show');document.getElementById('revealInput').value='';}
+function autoReveal(){
+  const inp=document.getElementById('revealInput'),c=inp.value.trim();
+  if(!c||!revealKey)return;
+  if(lockedOut()){inp.value='';return;}
+  const card=document.querySelector('.kpi[data-kpi="'+revealKey+'"]'),lvl=card.dataset.lvl;
+  if(kpiLevelOk(lvl,c)){
+    kpiShown[revealKey]=true;failCount=0;closeReveal();renderDashboard();return;
+  }
+  const maxLen=Math.max(4,...allCodes().filter(x=>x.key!=='fin'&&(lvl!=='a'||String(x.key).startsWith('a'))).map(x=>x.code.length));
+  if(c.length>=maxLen){inp.value='';registerFail('affichage valeur');}
+}
 function renderDashboard(){
   const totalStock=state.products.reduce((s,p)=>s+num(p.quantity),0);
   const stockVal=stockValueUsd();
@@ -1175,6 +1341,7 @@ function renderDashboard(){
   document.getElementById('kpiSalesCount').textContent=new Set(todaySales.map(x=>x.groupId||x.id)).size;
   document.getElementById('kpiSalesUsd').textContent=money(usdTotal,'USD');
   document.getElementById('kpiSalesCdf').textContent=money(fromUsd(usdTotal,'CDF'),'CDF');
+  kpiMask();
   renderLowStock();
 }
 function renderLowStock(){
@@ -1187,6 +1354,7 @@ function renderLowStock(){
 function renderProducts(){
   const q=(document.getElementById('productSearch').value||'').toLowerCase().trim();
   const rows=state.products.filter(p=>!q||(p.name+' '+p.category).toLowerCase().includes(q));
+  try{renderBrandView(q);}catch(e){console.error(e);}
   const tb=document.getElementById('productRows');
   if(!rows.length){tb.innerHTML='<tr><td colspan="6"><div class="empty">Aucun produit trouvé. Ajoutez votre première marchandise.</div></td></tr>';return;}
   tb.innerHTML=rows.map(p=>{
@@ -1604,10 +1772,10 @@ function updateUnitLabels(){
   const wp=document.getElementById('wholesalePriceLabel');
   const rp=document.getElementById('retailPriceLabel');
   if(fl)fl.textContent=`Combien de ${base} dans 1 ${purchase} ?`;
-  if(fh)fh.textContent=`Ex. 24 si un ${purchase} contient 24 ${base}.`;
-  if(cp)cp.textContent=`Prix d’achat d’un ${purchase}`;
-  if(wp)wp.textContent=`Prix de gros d’un ${purchase}`;
-  if(rp)rp.textContent=`Prix de détail d’une ${base}`;
+  if(fh)fh.textContent=`Ex. 24 si 1 ${purchase} contient 24 ${base}.`;
+  if(cp)cp.textContent=`Prix d’achat (par ${purchase})`;
+  if(wp)wp.textContent=`Prix de gros (par ${purchase})`;
+  if(rp)rp.textContent=`Prix de détail (par ${base})`;
 }
 let pendingAdminAction=null;
 function requestAdmin(action,id){
@@ -1640,18 +1808,22 @@ document.getElementById('productForm').addEventListener('submit',e=>{
   e.preventDefault();
   const id=document.getElementById('editProductId').value;
   if(!currentUser||currentUser.type!=='admin'){showToast('L’ajout et la modification de produits sont réservés à l’administrateur.','error');return;}
-  const name=document.getElementById('productName').value.trim();
+  const kindId=kid('productKind').value||'general',K=KIND(kindId)||KIND('general'),attrs=collectAttrs();
+  let name=document.getElementById('productName').value.trim();
+  if(!name)name=composeName(attrs,K);
   const category=getCategory();
   const baseUnit=getBaseUnit();
-  const purchaseUnit=getPurchaseUnit();
-  const factor=Math.max(1,Math.floor(num(document.getElementById('factor').value)));
+  let purchaseUnit=getPurchaseUnit();
+  let factor=Math.max(1,Math.floor(num(document.getElementById('factor').value)));
+  if(K.single){purchaseUnit=baseUnit;factor=1;}
   const qty=Math.max(0,Math.floor(num(document.getElementById('quantityPurchased').value)));
   const cost=Math.max(0,num(document.getElementById('costPrice').value));
   const costCurrency=document.getElementById('costCurrency').value;
-  const wholesale=Math.max(0,num(document.getElementById('wholesalePrice').value));
-  const wholesaleCurrency=document.getElementById('wholesaleCurrency').value;
+  let wholesale=Math.max(0,num(document.getElementById('wholesalePrice').value));
+  let wholesaleCurrency=document.getElementById('wholesaleCurrency').value;
   const retail=Math.max(0,num(document.getElementById('retailPrice').value));
   const retailCurrency=document.getElementById('retailCurrency').value;
+  if(K.single){wholesale=retail;wholesaleCurrency=retailCurrency;}
   const minStock=Math.max(0,num(document.getElementById('minStock').value));
   const barcode=document.getElementById('productBarcode').value.trim();
   if(barcode&&state.products.some(x=>x.barcode===barcode&&x.id!==id)){showToast('Ce code-barres est déjà utilisé par un autre produit.','error');return;}
@@ -1664,12 +1836,12 @@ document.getElementById('productForm').addEventListener('submit',e=>{
     const oldCostCur=costCur(p);
     let newCost=cost;
     if(oldCostCur!==costCurrency){newCost=fromUsd(toUsd(cost,oldCostCur),costCurrency);}
-    Object.assign(p,{name,barcode,category,baseUnit,purchaseUnit,factor,cost:newCost,minStock,costCurrency,wholesalePrice:wholesale,wholesaleCurrency,retailPrice:retail,retailCurrency});
+    Object.assign(p,{kind:kindId,attrs,name,barcode,category,baseUnit,purchaseUnit,factor,cost:newCost,minStock,costCurrency,wholesalePrice:wholesale,wholesaleCurrency,retailPrice:retail,retailCurrency});
     if(qty>0)p.quantity=num(p.quantity)+qty*factor;
     logAudit('Modification produit','product',p.id,'Produit modifié : '+p.name,old,{...p});
     recordOpeningStock(p,qty,cost,costCurrency,origin);showToast('Produit modifié avec succès.','success');
   }else{
-    const p={id:uid(),name,barcode,category,baseUnit,purchaseUnit,factor,quantity:qty*factor,minStock,cost,costCurrency,wholesalePrice:wholesale,wholesaleCurrency,retailPrice:retail,retailCurrency};
+    const p={id:uid(),kind:kindId,attrs,name,barcode,category,baseUnit,purchaseUnit,factor,quantity:qty*factor,minStock,cost,costCurrency,wholesalePrice:wholesale,wholesaleCurrency,retailPrice:retail,retailCurrency};
     state.products.push(p);
     logAudit('Création produit','product',p.id,'Produit créé : '+p.name,null,{...p});
     recordOpeningStock(p,qty,cost,costCurrency,origin);showToast('Produit enregistré avec succès.','success');
@@ -1680,9 +1852,10 @@ function editProduct(id){
   if(!currentUser||currentUser.type!=='admin'){showToast('Action réservée à l’administrateur.','error');return;}
   const p=state.products.find(x=>x.id===id);if(!p)return;
   document.getElementById('editProductId').value=p.id;
+  editFillKind(p);
   document.getElementById('productName').value=p.name;
   document.getElementById('productBarcode').value=p.barcode||'';
-  const knownCat=['Boissons','Alimentation','Cosmétiques','Hygiène','Électronique','Vêtements','Matériaux','Fournitures'];
+  const knownCat=[...document.getElementById('productCategory').options].map(o=>o.value).filter(v=>v&&v!=='autre');
   if(knownCat.includes(p.category)){
     document.getElementById('productCategory').value=p.category;
     document.getElementById('customCategory').style.display='none';
@@ -1696,7 +1869,7 @@ function editProduct(id){
     document.getElementById('customCategory').style.display='none';
     document.getElementById('customCategory').value='';
   }
-  const knownBase=['pièce','bouteille','unité','sachet','boîte','kg','litre','mètre'];
+  const knownBase=[...document.getElementById('baseUnit').options].map(o=>o.value).filter(v=>v&&v!=='autre');
   if(knownBase.includes(p.baseUnit)){
     document.getElementById('baseUnit').value=p.baseUnit;
     document.getElementById('customBaseUnit').style.display='none';
@@ -1706,7 +1879,7 @@ function editProduct(id){
     document.getElementById('customBaseUnit').style.display='block';
     document.getElementById('customBaseUnit').value=p.baseUnit;
   }
-  const knownPurchase=['carton','box','caisse','paquet','sac','palette','pack','bidon','rouleau'];
+  const knownPurchase=[...document.getElementById('purchaseUnit').options].map(o=>o.value).filter(v=>v&&v!=='autre');
   if(knownPurchase.includes(p.purchaseUnit)){
     document.getElementById('purchaseUnit').value=p.purchaseUnit;
     document.getElementById('customPurchaseUnit').style.display='none';
@@ -1732,6 +1905,7 @@ function editProduct(id){
 function resetProductForm(){
   document.getElementById('productForm').reset();
   document.getElementById('editProductId').value='';
+  try{kid('productKind').value=shopKind();onKindChange();}catch(e){}
   document.getElementById('productFormTitle').textContent='Ajouter un produit';
   document.getElementById('quantityPurchased').value=0;
   document.getElementById('customCategory').style.display='none';
@@ -2715,13 +2889,14 @@ function printReceipt(arg){
   ${first.cancelled?`<div class="center bold">*** VENTE ANNULÉE ***</div><div class="center small">Motif : ${esc(first.cancelReason||'')}</div>`:''}
   <div class="line"></div>
   ${first.customer?row('Client',esc(first.customer)):''}
-  ${lines.map(x=>row(esc(x.productName)+'<br><span class="small">'+num(x.quantity).toLocaleString('fr-FR')+' '+(x.type==='retail'?'(détail)':'(gros)')+' × '+money(x.unitPrice,x.currency)+'</span>',money(x.total,x.currency))).join('')}
+  ${lines.map(x=>row(esc(x.productName)+'<br><span class="small">'+receiptQty(x)+' × '+money(x.unitPrice,x.currency)+'</span>',money(x.total,x.currency))).join('')}
   <div class="line"></div>
   ${row('TOTAL',money(due,pc),'bold')}
   ${row('Payé',money(tendered,pc))}
   ${reste>0.01?row('Reste à payer',money(reste,pc)):''}
   ${monnaie>0.01?row('Monnaie',money(monnaie,pc)):''}
   <div class="line"></div>
+  ${receiptNote(first)}
   <div class="center small">Merci pour votre achat !</div>
   <div class="center small">KOSS</div>
   </body></html>`);
@@ -2742,6 +2917,7 @@ function saveSettings(){
   const old={...state.settings};
   state.settings.businessName='KOSS';
   state.settings.shopName=document.getElementById('settingShop').value.trim()||'Ma boutique';
+  state.settings.shopPhone=document.getElementById('settingPhone').value.trim();
   state.settings.rate=rate;
   state.settings.language=document.getElementById('settingLanguage').value;
   state.settings.autoPrintReceipt=document.getElementById('settingAutoPrint').checked;
@@ -2828,14 +3004,16 @@ function applyLanguage(){
 }
 function adminSlot(code){
   const c=String(code||'').trim();if(!c)return null;
-  if(c===String(state.settings.accessCode||'1234'))return 'a1';
-  if(state.settings.accessCode2&&c===String(state.settings.accessCode2))return 'a2';
+  if(aCode1()&&c===aCode1())return 'a1';
+  if(aCode2()&&c===aCode2())return 'a2';
   return null;
 }
 function allCodes(){
   const st=state.settings;
-  const L=[{key:'a1',code:String(st.accessCode||'1234')},{key:'fin',code:String(st.financeCode||'5678')}];
-  if(st.accessCode2)L.push({key:'a2',code:String(st.accessCode2)});
+  const L=[];
+  if(aCode1())L.push({key:'a1',code:aCode1()});
+  if(fCode())L.push({key:'fin',code:fCode()});
+  if(aCode2())L.push({key:'a2',code:aCode2()});
   state.employees.forEach(e=>{if(e.code)L.push({key:e.id,code:String(e.code)});});
   return L;
 }
@@ -2935,14 +3113,14 @@ document.getElementById('debtDate').value=today();
 document.getElementById('reportDate').value=today();
 document.getElementById('salaryDate').value=today();
 document.getElementById('salaryMonth').value=today().slice(0,7);
-['settingShop','settingRate','settingAutoPrint','settingBarcode','settingWeekStart','settingLanguage'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('input',markSettingsDirty);el.addEventListener('change',markSettingsDirty);});
+['settingShop','settingPhone','settingRate','settingAutoPrint','settingBarcode','settingWeekStart','settingLanguage'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('input',markSettingsDirty);el.addEventListener('change',markSettingsDirty);});
 
 
 // ===== v6.0 : profil en ligne et synchronisation =====
 const CLOUD={url:'https://eusznzffowdzmdpsjgwg.supabase.co',key:'sb_publishable_PJ2onDfl8Xy7fdcO4tC6Xg_JH4jPzft'};
 const SYNC_KINDS=[['products','product'],['sales','sale'],['purchases','purchase'],['expenses','expense'],['debts','debt'],['debtPayments','debtPayment'],['employees','employee'],['reconciliations','reconciliation'],['catalog','catalog'],['inventories','inventory'],['suppliers','supplier'],['orders','order'],['audit','audit'],['reportLog','report'],['stockMoves','move']];
 const SORT_COLS=['audit','reportLog','sales','purchases','expenses','debtPayments','stockMoves'];
-const LOCAL_SETTINGS=['theme','mode','language','lastBackup'];
+const LOCAL_SETTINGS=['theme','mode','language','lastBackup','accessCode','accessCode2','financeCode','codeSetup'];
 let cloudSession=null,cloudState='off',cloudLast=null,cloudBusy=false,cloudErr='',cloudPushT=null,cloudTimer=null,cloudNeedsRender=false,_pfMergeResolve=null,_devMem='',pfCurMode='login',cloudFirst='';
 function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+s.length.toString(36);}
 function stable(v){
@@ -3039,7 +3217,7 @@ function cloudCollect(){
 }
 async function cloudPush(){
   const dirty=cloudCollect();if(!dirty.length)return 0;
-  const uidU=cloudSession.user.id,dev=deviceId();
+  const uidU=shopId(),dev=deviceId();
   for(let i=0;i<dirty.length;i+=200){
     const chunk=dirty.slice(i,i+200);
     await restReq('POST','?on_conflict=shop_id,kind,id',chunk.map(r=>({shop_id:uidU,kind:r.kind,id:r.id,data:r.data,deleted:r.deleted,updated_by:dev})),{Prefer:'resolution=merge-duplicates,return=minimal'});
@@ -3102,10 +3280,11 @@ async function accessCheck(force){
   return accInfo;
 }
 async function cloudSyncNow(){
-  if(!cloudSession||cloudBusy)return;
+  if(!cloudSession||cloudBusy||sellerPending())return;
   if(!navigator.onLine){setCloud('off');return;}
   cloudBusy=true;setCloud('sync');
   try{
+    try{publishProfile();}catch(e){}
     const L=await accessCheck();
     if(!L.ok){cloudErr=L.msg;setCloud('lic');return;}
     cloudBeforeSave();
@@ -3150,11 +3329,12 @@ function renderCloudBox(){
   b.innerHTML=`<p style="margin:0 0 6px">Profil connecté : <strong>${esc(cloudSession.user.email||'')}</strong></p><p class="muted" style="font-size:.9rem;margin:0 0 10px">${st}${cloudLast?' · dernière synchronisation à '+cloudLast.toLocaleTimeString('fr-FR'):''}</p><div class="form-actions"><button class="btn btn-primary" onclick="cloudSyncNow()">Synchroniser maintenant</button><button class="btn btn-danger" onclick="cloudLogout()">Déconnecter cet appareil</button></div><p class="hint">Se déconnecter n’efface pas les données de cet appareil ; elles ne sont simplement plus partagées.</p>`;
 }
 function cloudLogout(){
-  accInfo=null;
+  accInfo=null;window.__profSig='';
   if(!confirm('Déconnecter cet appareil du profil ? Ses données restent ici mais ne seront plus synchronisées.'))return;
   clearTimeout(cloudPushT);saveSession(null);setCloud('off');renderCloudBox();showToast('Appareil déconnecté du profil.','success');
 }
 function cloudStart(){
+  try{chatStart();}catch(e){}
   if(cloudTimer)return;
   cloudTimer=setInterval(()=>{if(cloudSession&&document.visibilityState==='visible')cloudSyncNow();},8000);
   window.addEventListener('online',()=>cloudSyncNow());
@@ -3178,7 +3358,7 @@ function openProfile(){
   if(!currentUser||currentUser.type!=='admin'){showToast('Seul un administrateur peut gérer le profil en ligne.','error');return;}
   showProfileScreen();
 }
-function pfSwitch(){accInfo=null;
+function pfSwitch(){accInfo=null;window.__profSig='';
   if(!confirm('Déconnecter cet appareil du profil actuel pour en utiliser un autre ? Les données restent sur l’appareil.'))return;
   clearTimeout(cloudPushT);saveSession(null);setCloud('off');showProfileScreen();
 }
@@ -3189,7 +3369,11 @@ function renderProfBtn(){
   if(cloudSession){b.className='prof-btn on';b.textContent='👤 '+String(cloudSession.user.email||'Profil').split('@')[0];}
   else{b.className='prof-btn';b.textContent='＋ Profil';}
 }
-function hideProfileScreen(){document.getElementById('profileScreen').style.display='none';const i=document.getElementById('accessCodeInput');if(i&&!i.disabled)i.focus();}
+function hideProfileScreen(){
+  document.getElementById('profileScreen').style.display='none';
+  if(window.__enroll==='admin'){window.__enroll='';showSetup();return;}
+  const i=document.getElementById('accessCodeInput');if(i&&!i.disabled)i.focus();
+}
 function pfMode(m){
   pfCurMode=m;
   document.getElementById('pfLoginTab').className='seg'+(m==='login'?' on':'');
@@ -3201,6 +3385,7 @@ function pfMode(m){
 }
 function pfMsg(t,ok){const m=document.getElementById('pfMsg');m.textContent=t||'';m.style.color=ok?'#16a34a':'#dc2626';}
 function pfSkip(){
+  if(window.__enroll==='seller'){window.__enroll='';document.getElementById('profileScreen').style.display='none';try{localStorage.removeItem('koss_seller');}catch(e){}document.getElementById('roleScreen').style.display='flex';return;}
   if(!cloudSession){try{localStorage.setItem('koss_standalone','1');}catch(e){}}
   hideProfileScreen();
 }
@@ -3228,11 +3413,12 @@ async function pfSubmit(){
   btn.disabled=false;
 }
 async function pfAfterLogin(){
+  if(window.__enroll==='seller'){window.__enroll='';document.getElementById('profileScreen').style.display='none';document.getElementById('pfPass').value='';document.getElementById('pfPass2').value='';sellerForm();return;}
   pfMsg('Vérification de l’accès…',true);
   try{accInfo=null;const L=await accessCheck(true);if(!L.ok){saveSession(null);setCloud('off');pfMsg(L.msg);return;}}
   catch(e){saveSession(null);setCloud('off');pfMsg(frErr(e));return;}
   pfMsg('Synchronisation…',true);
-  const uidU=cloudSession.user.id;
+  const uidU=shopId();
   if(state.sync.userId!==uidU){
     const rem=await remoteHasData(),loc=localHasData();
     let choice='merge';
@@ -3249,7 +3435,7 @@ async function pfAfterLogin(){
   if(cloudState==='ok'||cloudState==='sync'){
     try{localStorage.removeItem('koss_standalone');}catch(e){}
     document.getElementById('pfPass').value='';document.getElementById('pfPass2').value='';
-    hideProfileScreen();showToast('Profil connecté. Données synchronisées.','success');
+    hideProfileScreen();showToast('Profil connecté. Données synchronisées.','success');setTimeout(()=>{try{maybeAskKind();}catch(e){}},800);
   }else pfMsg(cloudErr||'Synchronisation impossible pour le moment.');
 }
 async function cloudInit(){
@@ -3263,7 +3449,7 @@ async function cloudInit(){
 
 
 // ===== v6.1 : protection (dissuasion, intégrité, domaines autorisés) =====
-const KOSS_SIG='965d40634c07c0c921df4d67ee84a6b9164c4258a9c40411b6bc719cd1fb6169';
+const KOSS_SIG='6dddba6e6a6abb46909056792920d76c81cc9025ab99cf8a4fd1d70c24d55ed7';
 const KOSS_ALLOWED_HOSTS=[];
 function hostBlocked(){
   try{
@@ -3295,6 +3481,438 @@ if(hostBlocked()){
 }
 try{console.log('%cKOSS BUSINESS','font-size:20px;font-weight:800;color:#d4af37','\n© Tous droits réservés. Copie ou revente interdite. Ne collez ici aucun code fourni par un tiers.');}catch(e){}
 
+
+// ===== v7.0 : catégories de boutique =====
+const kid=id=>document.getElementById(id);
+const KIND_GROUPS=['Alimentation et boissons','Électronique et téléphonie','Beauté et santé','Maison et construction','Mode et accessoires','Autres commerces'];
+const BRANDS_TEL=['Apple','Samsung','Tecno','Infinix','Itel','Xiaomi','Redmi','Oppo','Realme','Huawei','Nokia','Vivo','Motorola','Google'];
+const STOCKAGES=['16 Go','32 Go','64 Go','128 Go','256 Go','512 Go','1 To'];
+const COULEURS=['Noir','Blanc','Bleu','Rouge','Vert','Or','Argent','Gris','Rose','Violet'];
+const U_BASE_GEN=['pièce','bouteille','unité','sachet','boîte','kg','litre','mètre'];
+const U_ACH_GEN=['carton','box','caisse','paquet','sac','palette','pack','bidon','rouleau'];
+const KINDS=[
+ {id:'boissons',g:0,i:'🥤',l:'Boissons',d:'Eau, jus, sodas, bières, vins : casiers et cartons.',kw:'eau jus soda biere vin liqueur casier brasserie',bs:['bouteille','canette','pièce','litre'],ps:['casier','carton','pack','palette','fût'],b:'bouteille',p:'casier',f:24,cat:'Boissons',at:[{k:'marque',l:'Marque',ph:'Ex. Coca-Cola'},{k:'contenance',l:'Contenance',ph:'Ex. 50 cl',opts:['25 cl','33 cl','50 cl','60 cl','1 L','1,5 L','2 L']}],nm:['marque','contenance']},
+ {id:'alimentation',g:0,i:'🛒',l:'Alimentation générale',d:'Supermarché, épicerie, produits emballés.',kw:'supermarche epicerie alimentation boutique vivres',bs:['pièce','sachet','boîte','paquet','kg','litre'],ps:['carton','sac','paquet','caisse','palette'],b:'pièce',p:'carton',f:12,cat:'Alimentation',at:[{k:'marque',l:'Marque',ph:'Ex. Nido'}],nm:['marque']},
+ {id:'vrac',g:0,i:'🌾',l:'Huile, farine, grains, sucre',d:'Bidons, sacs, litres et kilos : vente en gros et au détail.',kw:'huile farine riz haricot sucre sel mais bidon sac vrac cereale',bs:['kg','litre','pièce'],ps:['sac','bidon','fût','carton'],b:'kg',p:'sac',f:25,cat:'Alimentation',at:[{k:'produit',l:'Produit',ph:'Ex. Farine de maïs',opts:['Farine de maïs','Farine de blé','Riz','Haricots','Sucre','Sel','Huile de palme','Huile végétale','Maïs','Manioc','Lentilles','Arachides']},{k:'contenu',l:'Contenu d’un emballage',ph:'Ex. 25 kg ou 20 L',opts:['1 kg','5 kg','10 kg','25 kg','50 kg','1 L','5 L','20 L','25 L']}],nm:['produit','contenu'],note:'Poids et volumes vérifiés à la vente.'},
+ {id:'frais',g:0,i:'🐟',l:'Poisson, viande, surgelés',d:'Produits frais vendus au kilo ou en cartons.',kw:'poisson viande poulet congele frais surgele boucherie',bs:['kg','pièce','boîte'],ps:['carton','caisse','sac'],b:'kg',p:'carton',f:10,cat:'Alimentation',at:[{k:'produit',l:'Produit',ph:'Ex. Poulet entier'}],nm:['produit']},
+ {id:'fruits',g:0,i:'🍌',l:'Fruits et légumes',d:'Au kilo, au tas, en sacs ou en caisses.',kw:'fruit legume banane tomate oignon marche',bs:['kg','pièce','tas'],ps:['sac','caisse','panier'],b:'kg',p:'sac',f:50,cat:'Alimentation',at:[{k:'produit',l:'Produit',ph:'Ex. Tomates'}],nm:['produit']},
+ {id:'boulangerie',g:0,i:'🥖',l:'Boulangerie, pâtisserie',d:'Pains, gâteaux, beignets.',kw:'pain gateau beignet patisserie boulangerie',bs:['pièce'],ps:['paquet','carton','sac'],b:'pièce',p:'paquet',f:10,cat:'Alimentation',at:[{k:'produit',l:'Produit',ph:'Ex. Pain'}],nm:['produit']},
+ {id:'telephones',g:1,i:'📱',l:'Téléphones',d:'Marque, modèle, stockage, couleur. Vue « iPhone 12 = 6 pièces ».',kw:'telephone smartphone iphone samsung tecno infinix portable gsm mobile',bs:['pièce'],ps:['pièce'],b:'pièce',p:'pièce',f:1,single:true,view:'marque',cat:'Électronique',at:[{k:'marque',l:'Marque',ph:'Ex. Apple',opts:BRANDS_TEL},{k:'modele',l:'Modèle',ph:'Ex. iPhone 12'},{k:'stockage',l:'Stockage',ph:'Ex. 128 Go',opts:STOCKAGES},{k:'couleur',l:'Couleur',ph:'Ex. Noir',opts:COULEURS}],nm:['marque','modele','stockage','couleur'],note:'Vérifiez votre appareil avant de quitter la boutique.'},
+ {id:'accessoires_tel',g:1,i:'🔌',l:'Accessoires téléphone',d:'Chargeurs, câbles, écouteurs, coques, protège-écrans.',kw:'chargeur cable ecouteur coque protege ecran batterie accessoire',bs:['pièce'],ps:['carton','paquet','boîte'],b:'pièce',p:'carton',f:20,view:'marque',cat:'Électronique',at:[{k:'type',l:'Type',ph:'Ex. Chargeur',opts:['Chargeur','Câble','Écouteurs','Coque','Protège-écran','Batterie externe','Carte mémoire','Support']},{k:'marque',l:'Marque',ph:'Ex. Samsung',opts:BRANDS_TEL},{k:'modele',l:'Compatible avec',ph:'Ex. iPhone 12'}],nm:['type','marque','modele']},
+ {id:'electromenager',g:1,i:'📺',l:'Électronique et électroménager',d:'TV, réfrigérateurs, ventilateurs, radios, panneaux solaires.',kw:'tv television frigo refrigerateur ventilateur radio electromenager climatiseur solaire',bs:['pièce'],ps:['pièce'],b:'pièce',p:'pièce',f:1,single:true,view:'marque',cat:'Électronique',at:[{k:'type',l:'Appareil',ph:'Ex. Télévision',opts:['Télévision','Réfrigérateur','Congélateur','Ventilateur','Fer à repasser','Mixeur','Bouilloire','Radio','Climatiseur','Panneau solaire','Onduleur']},{k:'marque',l:'Marque',ph:'Ex. LG'},{k:'modele',l:'Modèle / taille',ph:'Ex. 43 pouces'}],nm:['type','marque','modele']},
+ {id:'informatique',g:1,i:'💻',l:'Informatique',d:'Ordinateurs, imprimantes, claviers, disques.',kw:'ordinateur laptop pc imprimante clavier souris ecran disque cle usb',bs:['pièce'],ps:['pièce'],b:'pièce',p:'pièce',f:1,single:true,view:'marque',cat:'Électronique',at:[{k:'type',l:'Type',ph:'Ex. Ordinateur portable',opts:['Ordinateur portable','Ordinateur fixe','Imprimante','Clavier','Souris','Écran','Disque dur','Clé USB','Routeur']},{k:'marque',l:'Marque',ph:'Ex. HP',opts:['HP','Dell','Lenovo','Asus','Acer','Apple','Samsung','Canon','Epson']},{k:'modele',l:'Modèle',ph:'Ex. Pavilion 15'},{k:'caract',l:'Caractéristiques',ph:'Ex. 8 Go RAM / 256 Go'}],nm:['type','marque','modele','caract']},
+ {id:'cosmetiques',g:2,i:'💄',l:'Cosmétiques, beauté, hygiène',d:'Crèmes, savons, parfums, soins, mèches.',kw:'cosmetique beaute hygiene creme savon parfum shampoing meche coiffure maquillage',bs:['pièce','flacon','tube','sachet','boîte'],ps:['carton','paquet','boîte'],b:'pièce',p:'carton',f:12,view:'marque',cat:'Cosmétiques',at:[{k:'produit',l:'Produit',ph:'Ex. Lait corporel',opts:['Lait corporel','Crème','Savon','Parfum','Shampoing','Gel douche','Huile','Déodorant','Vernis','Brillant à lèvres','Mèches','Dentifrice']},{k:'marque',l:'Marque',ph:'Ex. Nivea'},{k:'contenance',l:'Contenance',ph:'Ex. 400 ml'}],nm:['produit','marque','contenance']},
+ {id:'pharmacie',g:2,i:'💊',l:'Pharmacie, parapharmacie',d:'Médicaments, dosages, formes, péremption.',kw:'pharmacie medicament comprime sirop paracetamol parapharmacie sante',bs:['boîte','comprimé','flacon','tube','sachet','ampoule'],ps:['carton','boîte'],b:'boîte',p:'carton',f:10,cat:'Hygiène',at:[{k:'medicament',l:'Médicament',ph:'Ex. Paracétamol'},{k:'dosage',l:'Dosage',ph:'Ex. 500 mg'},{k:'forme',l:'Forme',ph:'Ex. Comprimé',opts:['Comprimé','Gélule','Sirop','Pommade','Injectable','Gouttes','Sachet','Suppositoire']},{k:'peremption',l:'Date de péremption',t:'date'}],nm:['medicament','dosage','forme'],note:'Médicaments ni repris ni échangés.'},
+ {id:'quincaillerie',g:3,i:'🧱',l:'Quincaillerie, matériaux',d:'Ciment, tôles, clous, peinture, fer à béton.',kw:'quincaillerie ciment tole clou peinture fer materiaux construction brique',bs:['pièce','kg','mètre','litre','sac'],ps:['sac','carton','paquet','rouleau','palette','boîte'],b:'pièce',p:'carton',f:10,cat:'Matériaux',at:[{k:'article',l:'Article',ph:'Ex. Ciment'},{k:'marque',l:'Marque',ph:'Ex. Lafarge'},{k:'dimension',l:'Dimension / poids',ph:'Ex. 50 kg'}],nm:['article','marque','dimension']},
+ {id:'electricite',g:3,i:'💡',l:'Électricité et plomberie',d:'Câbles, prises, ampoules, tuyaux, robinets.',kw:'electricite plomberie cable prise ampoule tuyau robinet interrupteur',bs:['pièce','mètre','rouleau'],ps:['carton','rouleau','paquet','boîte'],b:'pièce',p:'carton',f:20,cat:'Matériaux',at:[{k:'article',l:'Article',ph:'Ex. Câble 2,5 mm'},{k:'marque',l:'Marque',ph:'Ex. Philips'},{k:'dimension',l:'Calibre / taille',ph:'Ex. 100 m'}],nm:['article','marque','dimension']},
+ {id:'maison',g:3,i:'🏠',l:'Maison, ustensiles, décoration',d:'Casseroles, assiettes, seaux, matelas, rideaux.',kw:'maison ustensile casserole assiette seau matelas rideau decoration cuisine',bs:['pièce','set'],ps:['carton','paquet'],b:'pièce',p:'carton',f:6,cat:'Fournitures',at:[{k:'article',l:'Article',ph:'Ex. Casserole'},{k:'marque',l:'Marque',ph:'Facultatif'},{k:'couleur',l:'Couleur / taille',ph:'Ex. Rouge 24 cm'}],nm:['article','marque','couleur']},
+ {id:'vetements',g:4,i:'👕',l:'Vêtements et tissus',d:'Habits par type, taille et couleur.',kw:'vetement habit chemise pantalon robe pagne tissu friperie uniforme',bs:['pièce','mètre'],ps:['pièce','balle','paquet'],b:'pièce',p:'pièce',f:1,single:true,view:'article',cat:'Vêtements',at:[{k:'article',l:'Article',ph:'Ex. Chemise',opts:['T-shirt','Chemise','Pantalon','Robe','Jupe','Veste','Pagne','Costume','Uniforme','Sous-vêtement','Pull','Short']},{k:'marque',l:'Marque',ph:'Facultatif'},{k:'taille',l:'Taille',ph:'Ex. L',opts:['XS','S','M','L','XL','XXL','2 ans','4 ans','6 ans','8 ans']},{k:'couleur',l:'Couleur',ph:'Ex. Bleu',opts:COULEURS}],nm:['article','marque','taille','couleur']},
+ {id:'chaussures',g:4,i:'👟',l:'Chaussures et sacs',d:'Pointures, marques, couleurs.',kw:'chaussure basket sandale sac valise soulier',bs:['paire','pièce'],ps:['paire','carton'],b:'paire',p:'paire',f:1,single:true,view:'marque',cat:'Vêtements',at:[{k:'article',l:'Article',ph:'Ex. Baskets',opts:['Baskets','Sandales','Chaussures de ville','Bottes','Sac à main','Sac à dos','Valise']},{k:'marque',l:'Marque',ph:'Ex. Nike'},{k:'pointure',l:'Pointure',ph:'Ex. 42'},{k:'couleur',l:'Couleur',ph:'Ex. Noir',opts:COULEURS}],nm:['article','marque','pointure','couleur']},
+ {id:'bijoux',g:4,i:'⌚',l:'Bijoux, montres, accessoires',d:'Montres, colliers, lunettes, ceintures.',kw:'bijou montre collier bague lunette ceinture accessoire',bs:['pièce'],ps:['pièce','carton'],b:'pièce',p:'pièce',f:1,single:true,cat:'Vêtements',at:[{k:'article',l:'Article',ph:'Ex. Montre'},{k:'marque',l:'Marque',ph:'Facultatif'},{k:'matiere',l:'Matière / couleur',ph:'Ex. Acier doré'}],nm:['article','marque','matiere']},
+ {id:'papeterie',g:5,i:'✏️',l:'Papeterie, livres, fournitures',d:'Cahiers, stylos, ramettes, manuels scolaires.',kw:'papeterie cahier stylo livre ramette fourniture ecole bureau',bs:['pièce','cahier','ramette'],ps:['carton','paquet','boîte','ramette'],b:'pièce',p:'carton',f:20,cat:'Fournitures',at:[{k:'article',l:'Article',ph:'Ex. Cahier 96 pages'},{k:'marque',l:'Marque',ph:'Facultatif'},{k:'format',l:'Format',ph:'Ex. A4'}],nm:['article','marque','format']},
+ {id:'auto',g:5,i:'🚗',l:'Pièces auto et moto',d:'Filtres, plaquettes, huiles moteur, pneus.',kw:'auto moto voiture piece pneu filtre garage huile moteur',bs:['pièce','litre'],ps:['carton','bidon','fût'],b:'pièce',p:'carton',f:10,cat:'Fournitures',at:[{k:'piece',l:'Pièce',ph:'Ex. Filtre à huile'},{k:'vehicule',l:'Véhicule / moto',ph:'Ex. Toyota Hilux'},{k:'reference',l:'Référence',ph:'Facultatif'}],nm:['piece','vehicule']},
+ {id:'agri',g:5,i:'🌱',l:'Agriculture et élevage',d:'Engrais, semences, aliments pour bétail et volaille.',kw:'agriculture engrais semence aliment betail volaille elevage pesticide',bs:['kg','litre','pièce','sachet'],ps:['sac','bidon','carton'],b:'kg',p:'sac',f:50,cat:'Fournitures',at:[{k:'produit',l:'Produit',ph:'Ex. Engrais NPK'},{k:'marque',l:'Marque',ph:'Facultatif'},{k:'contenu',l:'Contenu',ph:'Ex. 50 kg'}],nm:['produit','marque','contenu'],note:'Poids et volumes vérifiés à la vente.'},
+ {id:'bebe',g:5,i:'🧸',l:'Bébé, enfants, jouets',d:'Couches, lait infantile, jouets.',kw:'bebe enfant jouet couche lait infantile',bs:['pièce','paquet','boîte'],ps:['carton','paquet'],b:'pièce',p:'carton',f:12,cat:'Hygiène',at:[{k:'article',l:'Article',ph:'Ex. Couches'},{k:'marque',l:'Marque',ph:'Ex. Pampers'},{k:'taille',l:'Taille / âge',ph:'Ex. Taille 3'}],nm:['article','marque','taille']},
+ {id:'energie',g:5,i:'🔥',l:'Énergie, charbon, gaz, solaire',d:'Charbon, bois, gaz, pétrole, lampes et batteries solaires.',kw:'energie charbon bois gaz petrole lampe solaire batterie',bs:['kg','pièce','litre','bouteille'],ps:['sac','bouteille','carton','fût'],b:'kg',p:'sac',f:50,cat:'Matériaux',at:[{k:'produit',l:'Produit',ph:'Ex. Charbon de bois',opts:['Charbon de bois','Bois de chauffe','Gaz','Pétrole lampant','Lampe solaire','Batterie','Bougies']},{k:'marque',l:'Marque',ph:'Facultatif'},{k:'contenu',l:'Contenu',ph:'Ex. 50 kg'}],nm:['produit','marque','contenu']},
+ {id:'general',g:5,i:'🏬',l:'Général (plusieurs types de produits)',d:'Pour un commerce qui vend de tout : tous les choix d’unités.',kw:'general divers tout magasin',bs:U_BASE_GEN,ps:U_ACH_GEN,b:'',p:'',f:0,cat:'',at:[],nm:[]}
+];
+function KIND(id){return KINDS.find(k=>k.id===id);}
+function shopKinds(){const a=(state.settings.shopKinds||[]).filter(id=>KIND(id));return a;}
+function shopKind(){return shopKinds()[0]||'general';}
+const capf=t=>String(t||'').charAt(0).toUpperCase()+String(t||'').slice(1);
+let lastAutoName='';
+function ensureOption(id,val){const sl=kid(id);if(!val||[...sl.options].some(o=>o.value===val))return;const op=document.createElement('option');op.value=val;op.textContent=capf(val);sl.insertBefore(op,sl.querySelector('option[value="autre"]')||null);}
+function setSel(id,list){const sl=kid(id),keep=sl.value;sl.innerHTML='<option value="">— Choisir —</option>'+list.map(u=>`<option value="${esc(u)}">${esc(capf(u))}</option>`).join('')+'<option value="autre">Autre…</option>';if(keep&&[...sl.options].some(o=>o.value===keep))sl.value=keep;}
+function collectAttrs(){const o={};document.querySelectorAll('#kindFields [data-attr]').forEach(i=>{const v=i.value.trim();if(v)o[i.dataset.attr]=v;});return o;}
+function composeName(attrs,K){return (K.nm||[]).map(k=>attrs[k]).filter(Boolean).join(' ');}
+function renderKindFields(K,vals){
+  kid('kindFields').innerHTML=(K.at||[]).map(a=>`<div class="field"><label>${esc(a.l)}</label><input data-attr="${a.k}" ${a.t==='date'?'type="date"':''} ${a.opts?`list="dl_${a.k}"`:''} placeholder="${esc(a.ph||'')}" value="${esc((vals&&vals[a.k])||'')}" oninput="onAttrInput()" autocomplete="off">${a.opts?`<datalist id="dl_${a.k}">${a.opts.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}</div>`).join('');
+}
+function onAttrInput(){
+  const K=KIND(kid('productKind').value)||KIND('general'),n=kid('productName'),comp=composeName(collectAttrs(),K);
+  if(!n.value.trim()||n.value.trim()===lastAutoName){n.value=comp;lastAutoName=comp;}
+}
+function applySingle(K){
+  const single=!!K.single;
+  ['purchaseUnit','factor','wholesalePrice','wholesaleCurrency'].forEach(id=>{const f=kid(id).closest('.field');if(f)f.style.display=single?'none':'';});
+  kid('purchaseUnit').required=!single;kid('factor').required=!single;kid('wholesalePrice').required=!single;
+  if(single){kid('factor').value=1;}
+}
+function onKindChange(){
+  const K=KIND(kid('productKind').value)||KIND('general');
+  const editing=!!kid('editProductId').value;
+  renderKindFields(K,editing?collectAttrs():{});
+  setSel('baseUnit',K.bs);setSel('purchaseUnit',K.ps);
+  if(K.cat)ensureOption('productCategory',K.cat);
+  if(!editing){
+    if(K.b)kid('baseUnit').value=K.b;
+    if(K.p)kid('purchaseUnit').value=K.p;
+    if(K.f)kid('factor').value=K.f;
+    if(K.cat)kid('productCategory').value=K.cat;
+    if(kid('productName').value.trim()===lastAutoName)kid('productName').value='';
+    lastAutoName='';
+  }
+  toggleCustomBaseUnit();toggleCustomPurchaseUnit();toggleCustomCategory();
+  applySingle(K);updateUnitLabels();
+  kid('kindHint').textContent=K.d||'';
+}
+function fillKindSelect(){
+  const sl=kid('productKind');if(!sl)return;
+  const sig=shopKinds().join(',');
+  if(window.__kindSig===sig&&sl.options.length)return;
+  const prev=sl.value,mine=shopKinds();
+  let h='';
+  if(mine.length)h+='<optgroup label="Vos catégories">'+mine.map(id=>{const k=KIND(id);return `<option value="${k.id}">${k.i} ${esc(k.l)}</option>`;}).join('')+'</optgroup>';
+  h+=KIND_GROUPS.map((gn,gi)=>{const ks=KINDS.filter(k=>k.g===gi&&!mine.includes(k.id));return ks.length?`<optgroup label="${esc(gn)}">`+ks.map(k=>`<option value="${k.id}">${k.i} ${esc(k.l)}</option>`).join('')+'</optgroup>':'';}).join('');
+  sl.innerHTML=h;window.__kindSig=sig;
+  const want=(prev&&KIND(prev)&&kid('editProductId').value)?prev:shopKind();
+  sl.value=want;
+  if(!kid('editProductId').value)onKindChange();
+}
+function renderSettingKinds(){
+  const b=kid('settingKinds');if(!b)return;
+  const a=shopKinds();
+  b.innerHTML=a.length?a.map((id,i)=>`<span class="kchip">${KIND(id).i} ${esc(KIND(id).l)}${i===0?' · principale':''}</span>`).join(''):'<span class="muted" style="font-size:.9rem">Aucune catégorie choisie.</span>';
+}
+function editFillKind(p){
+  const id=KIND(p.kind)?p.kind:shopKind();
+  const sl=kid('productKind');
+  if(![...sl.options].some(o=>o.value===id))sl.value=shopKind();else sl.value=id;
+  const K=KIND(sl.value)||KIND('general');
+  onKindChange();
+  renderKindFields(K,p.attrs||{});
+  ensureOption('baseUnit',p.baseUnit);ensureOption('purchaseUnit',p.purchaseUnit);ensureOption('productCategory',p.category);
+  lastAutoName='';
+}
+// ---- choix des catégories
+let kindSel=[];
+function openKindPicker(){
+  kindSel=shopKinds().slice();
+  const nm=state.settings.shopName;
+  kid('kName').value=(nm&&nm!=='Ma boutique')?nm:'';
+  kid('kPhone').value=state.settings.shopPhone||'';
+  kid('kSearch').value='';kid('kMsg').textContent='';
+  renderKindPicker();kid('kindScreen').style.display='flex';
+}
+function renderKindPicker(){
+  const q=kid('kSearch').value.toLowerCase().trim().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  let h='';
+  KIND_GROUPS.forEach((gn,gi)=>{
+    const ks=KINDS.filter(k=>k.g===gi&&(!q||norm(k.l+' '+k.d+' '+k.kw).includes(q)));
+    if(!ks.length)return;
+    h+=`<div class="kind-grp">${esc(gn)}</div><div class="kind-grid">`+ks.map(k=>{const n=kindSel.indexOf(k.id);return `<div class="kind-card${n>=0?' on':''}" onclick="toggleKind('${k.id}')">${n>=0?`<span class="kn">${n+1}</span>`:''}<span class="ki">${k.i}</span><b>${esc(k.l)}</b><small>${esc(k.d)}</small></div>`;}).join('')+'</div>';
+  });
+  kid('kGrid').innerHTML=h||'<p class="muted">Aucune catégorie ne correspond. Choisissez « Général » pour un commerce qui vend de tout.</p>';
+}
+function toggleKind(id){const i=kindSel.indexOf(id);if(i>=0)kindSel.splice(i,1);else kindSel.push(id);renderKindPicker();}
+function kindSave(){
+  const name=kid('kName').value.trim(),phone=kid('kPhone').value.trim(),m=t=>{kid('kMsg').textContent=t;};
+  if(!kindSel.length){m('Choisissez au moins une catégorie.');return;}
+  if(!name||name==='Ma boutique'){m('Saisissez le nom de votre boutique.');return;}
+  if(phone.replace(/\D/g,'').length<6){m('Saisissez un numéro de téléphone valide.');return;}
+  const old={...state.settings};
+  state.settings.shopName=name;state.settings.shopPhone=phone;state.settings.shopKinds=kindSel.slice();state.settings.shopKind=kindSel[0];
+  logAudit('Modification paramètres','settings','','Boutique : '+name+' · catégories : '+kindSel.map(i=>KIND(i).l).join(', '),old,{...state.settings});
+  saveState();kid('kindScreen').style.display='none';
+  try{sessionStorage.removeItem('koss_kind_later');}catch(e){}
+  renderAll();showToast('Boutique enregistrée. KOSS est adapté à votre commerce.','success');
+}
+function kindLater(){try{sessionStorage.setItem('koss_kind_later','1');}catch(e){}kid('kindScreen').style.display='none';}
+function maybeAskKind(){
+  if(memberId())return;
+  if(!currentUser||currentUser.type!=='admin')return;
+  if(kid('lockScreen').style.display!=='none')return;
+  if(shopKinds().length)return;
+  try{if(sessionStorage.getItem('koss_kind_later'))return;}catch(e){}
+  openKindPicker();
+}
+// ---- vue par marque
+function plural(u,n){u=String(u||'');return (n>=2&&!/[sx]$/.test(u)&&u.length>2&&u!=='kg')?u+'s':u;}
+function renderBrandView(q){
+  const box=kid('brandView');if(!box)return;
+  const items=state.products.filter(p=>{const K=KIND(p.kind);return K&&K.view&&(!q||(p.name+' '+Object.values(p.attrs||{}).join(' ')).toLowerCase().includes(q));});
+  if(!items.length){box.innerHTML='';return;}
+  const groups=new Map();
+  items.forEach(p=>{const K=KIND(p.kind);const g=(p.attrs&&p.attrs[K.view])||'Sans '+(((K.at||[]).find(a=>a.k===K.view)||{l:'groupe'}).l.toLowerCase());if(!groups.has(g))groups.set(g,[]);groups.get(g).push(p);});
+  let h='<h3 style="margin:0 0 4px">Disponibles par marque</h3><p class="muted" style="margin:0 0 6px;font-size:.85rem">Touchez une marque pour voir les modèles et les quantités.</p>';
+  [...groups.keys()].sort((a,b)=>a.localeCompare(b,'fr')).forEach(g=>{
+    const arr=groups.get(g).sort((a,b)=>String(a.name).localeCompare(String(b.name),'fr')),total=arr.reduce((t,p)=>t+num(p.quantity),0);
+    h+=`<details class="acc" style="margin-top:8px"><summary>${esc(g)} <span class="pill">${total.toLocaleString('fr-FR')}</span></summary><div class="acc-body">`+arr.map(p=>{
+      const K=KIND(p.kind),lab=(K.at||[]).filter(a=>a.k!==K.view&&p.attrs&&p.attrs[a.k]&&a.t!=='date').map(a=>p.attrs[a.k]).join(' · ')||p.name,qn=num(p.quantity);
+      return `<div class="report-line"><span>${esc(lab)}</span><strong>${qn.toLocaleString('fr-FR')} ${esc(plural(p.baseUnit,qn))}${qn<=0?' · rupture':''}</strong></div>`;
+    }).join('')+'</div></details>';
+  });
+  box.innerHTML=h+'<div style="height:10px"></div>';
+}
+// ---- reçus adaptés
+function receiptQty(x){
+  const p=state.products.find(z=>z.id===x.productId),q=num(x.quantity);
+  if(!p)return q.toLocaleString('fr-FR')+' '+(x.type==='retail'?'(détail)':'(gros)');
+  const f=Math.max(1,num(p.factor));
+  if(x.type==='retail')return q.toLocaleString('fr-FR')+' '+plural(p.baseUnit,q);
+  return q.toLocaleString('fr-FR')+' '+plural(p.purchaseUnit,q)+(f>1?' ('+r3(q*f).toLocaleString('fr-FR')+' '+plural(p.baseUnit,q*f)+')':'');
+}
+function receiptNote(first){
+  const p=first&&state.products.find(z=>z.id===first.productId);
+  const K=(p&&KIND(p.kind))||KIND(shopKind());
+  return (K&&K.note)?'<div class="center small">'+esc(K.note)+'</div>':'';
+}
+
+
+// ===== v7.1 : profil de boutique publié + messagerie C.O KOSS =====
+async function rpcCall(name,args,retry){
+  const tok=await freshToken(false);
+  const r=await fetch(CLOUD.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:CLOUD.key,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  if(r.status===401&&!retry){await freshToken(true);return rpcCall(name,args,true);}
+  const t=await r.text();
+  if(!r.ok)throw Object.assign(new Error(t||('HTTP '+r.status)),{status:r.status});
+  try{return t?JSON.parse(t):null;}catch(e){return null;}
+}
+async function publishProfile(force){
+  if(memberId()||sellerPending())return;
+  if(!cloudSession)return;
+  const sig=JSON.stringify([state.settings.shopName,state.settings.shopPhone||'',state.settings.shopKinds||[]]);
+  if(!force&&window.__profSig===sig)return;
+  if(!state.settings.shopName||state.settings.shopName==='Ma boutique')return;
+  try{await rpcCall('shop_set_profile',{p_name:state.settings.shopName,p_phone:state.settings.shopPhone||'',p_kinds:state.settings.shopKinds||[]});window.__profSig=sig;}catch(e){}
+}
+let chat={msgs:[],last:0,seen:0,uid:'',busy:false,absent:false,loaded:false,timer:null};
+function chatEnsure(){
+  const u=cloudSession&&cloudSession.user&&cloudSession.user.id;if(!u||chat.uid===u)return;
+  chat={msgs:[],last:0,seen:0,uid:u,busy:false,absent:false,loaded:false,timer:chat.timer};
+  try{const c=JSON.parse(localStorage.getItem('koss_chat_'+u)||'null');if(c&&Array.isArray(c.msgs)){chat.msgs=c.msgs;chat.last=num(c.last);chat.seen=num(c.seen);chat.loaded=true;}}catch(e){}
+}
+function chatSave(){try{localStorage.setItem('koss_chat_'+chat.uid,JSON.stringify({msgs:chat.msgs.slice(-300),last:chat.last,seen:chat.seen}));}catch(e){}}
+function chatUnread(){return chat.msgs.filter(m=>m.from_owner&&m.id>chat.seen).length;}
+function chatStart(){if(chat.timer)return;chat.timer=setInterval(()=>{if(document.visibilityState==='visible')chatPoll();},15000);}
+async function chatPoll(){
+  if(!cloudSession||!navigator.onLine)return;
+  chatEnsure();
+  if(chat.busy||chat.absent)return;
+  chat.busy=true;
+  try{
+    const tok=await freshToken(false);
+    const r=await fetch(CLOUD.url+'/rest/v1/support_messages?select=id,from_owner,body,created_at,read_at&order=id.asc&limit=200&id=gt.'+chat.last,{headers:{apikey:CLOUD.key,Authorization:'Bearer '+tok}});
+    if(r.status===401){await freshToken(true);return;}
+    if(!r.ok){const t=await r.text();if(r.status===404||/PGRST205|42P01|does not exist|42501/i.test(t))chat.absent=true;return;}
+    const rows=await r.json();
+    const fresh=rows.filter(m=>m.from_owner&&!chat.msgs.some(x=>x.id===m.id));
+    rows.forEach(m=>{if(!chat.msgs.some(x=>x.id===m.id))chat.msgs.push(m);chat.last=Math.max(chat.last,m.id);});
+    if(rows.length)chatSave();
+    const inChat=kid('settings')&&kid('settings').classList.contains('active');
+    if(fresh.length&&chat.loaded&&!inChat)showToast('Nouveau message du C.O KOSS (Paramètres).','success');
+    chat.loaded=true;
+    renderChat();
+  }catch(e){}finally{chat.busy=false;}
+}
+function chatMarkSeen(){
+  const mx=Math.max(0,...chat.msgs.filter(m=>m.from_owner).map(m=>m.id));
+  if(mx>chat.seen){chat.seen=mx;chatSave();rpcCall('shop_mark_read',{}).catch(()=>{});}
+}
+function renderChat(){
+  const off=kid('chatOff'),on=kid('chatOn');if(!off||!on)return;
+  const nb=document.querySelector('nav button[data-tab="settings"]');
+  if(!cloudSession){off.style.display='';on.style.display='none';if(nb)nb.removeAttribute('data-unread');return;}
+  chatEnsure();off.style.display='none';on.style.display='';
+  if(kid('settings').classList.contains('active'))chatMarkSeen();
+  const th=kid('chatThread'),atEnd=th.scrollHeight-th.scrollTop-th.clientHeight<40;
+  th.innerHTML=chat.msgs.length?chat.msgs.map(m=>`<div class="cbub ${m.from_owner?'them':'me'}">${esc(m.body)}<small>${m.from_owner?'C.O KOSS · ':''}${esc(new Date(m.created_at).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</small></div>`).join(''):'<div class="muted" style="font-size:.85rem;text-align:center;padding:8px">Aucun message pour le moment.</div>';
+  if(atEnd||!th.dataset.init){th.scrollTop=th.scrollHeight;th.dataset.init='1';}
+  if(nb){const n=chatUnread();if(n>0)nb.setAttribute('data-unread',n);else nb.removeAttribute('data-unread');}
+  if(chat.absent)kid('chatMsg').textContent='La messagerie n’est pas encore activée sur le serveur.';
+}
+async function chatSend(){
+  const inp=kid('chatInput'),t=inp.value.trim(),btn=kid('chatBtn'),m=kid('chatMsg');
+  if(!t){m.textContent='Écrivez un message.';return;}
+  btn.disabled=true;m.textContent='Envoi…';
+  try{await rpcCall('shop_send_message',{p_body:t});inp.value='';m.textContent='';await chatPoll();}
+  catch(e){m.textContent=/rate/.test(e.message)?'Trop de messages envoyés. Patientez un peu.':(e.status===404?'La messagerie n’est pas encore activée sur le serveur.':'Envoi impossible : '+frErr(e));}
+  btn.disabled=false;
+}
+
+
+// ===== v7.3 : code d'accès au site, administrateur / vendeur =====
+function memberId(){try{return localStorage.getItem('koss_member')||'';}catch(e){return '';}}
+function sellerPending(){try{return localStorage.getItem('koss_seller')==='1'&&!memberId();}catch(e){return false;}}
+function shopId(){return memberId()||cloudSession.user.id;}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('koss-site|'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function siteRpc(h){
+  const r=await fetch(CLOUD.url+'/rest/v1/rpc/check_site_hash',{method:'POST',headers:{apikey:CLOUD.key,Authorization:'Bearer '+CLOUD.key,'Content-Type':'application/json'},body:JSON.stringify({p_hash:h})});
+  if(r.status===404||r.status===400)return null;
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const t=await r.text();return t==='null'||t===''?null:JSON.parse(t);
+}
+async function siteGate(){
+  let c='';try{c=localStorage.getItem('koss_site_h')||'';}catch(e){}
+  let r;try{r=await siteRpc(c||'0');}catch(e){r='net';}
+  if(r===null||r===true)return true;
+  if(r==='net')return !!c;
+  try{localStorage.removeItem('koss_site_h');}catch(e){}
+  return false;
+}
+let siteFails=0,siteLock=0;
+function showSite(msg){document.getElementById('siteScreen').style.display='flex';document.getElementById('siteMsg').textContent=msg||'';setTimeout(()=>document.getElementById('siteInput').focus(),50);}
+async function siteSubmit(){
+  const i=document.getElementById('siteInput'),m=document.getElementById('siteMsg'),v=i.value.trim();
+  if(!v)return;
+  if(Date.now()<siteLock){m.textContent='Trop d’essais. Réessayez dans '+Math.ceil((siteLock-Date.now())/1000)+' s.';return;}
+  m.style.color='#64748b';m.textContent='Vérification…';
+  try{
+    const h=await sha(v),r=await siteRpc(h);
+    if(r===null||r===true){try{localStorage.setItem('koss_site_h',h);}catch(e){}i.value='';siteFails=0;m.textContent='';continueBoot();return;}
+    siteFails++;m.style.color='#dc2626';
+    if(siteFails>=5){siteFails=0;siteLock=Date.now()+30000;m.textContent='Trop d’essais. Réessayez dans 30 s.';}
+    else m.textContent='Code incorrect.';
+    i.value='';
+  }catch(e){m.style.color='#dc2626';m.textContent='Connexion internet requise pour vérifier le code.';}
+}
+function continueBoot(){
+  document.getElementById('siteScreen').style.display='none';
+  if(!codeOn()&&!memberId()){showRole();return;}
+  enableLock();
+}
+function enableLock(){const i=document.getElementById('accessCodeInput');i.disabled=false;i.focus();}
+window.__enroll='';
+function showRole(){
+  if(sellerPending()){roleSeller(true);return;}
+  document.getElementById('roleScreen').style.display='flex';
+}
+function roleAdmin(){
+  document.getElementById('roleScreen').style.display='none';window.__enroll='admin';
+  if(cloudSession){showSetup();window.__enroll='';return;}
+  showProfileScreen();document.getElementById('pfSkip').textContent='Continuer sans profil (cet appareil seulement)';
+}
+function roleSeller(resume){
+  document.getElementById('roleScreen').style.display='none';
+  try{localStorage.setItem('koss_seller','1');}catch(e){}
+  window.__enroll='seller';
+  if(!cloudSession){showProfileScreen();document.getElementById('pfSkip').textContent='Retour';return;}
+  window.__enroll='';sellerForm();
+}
+function showSetup(){document.getElementById('setupScreen').style.display='flex';document.getElementById('setupMsg').textContent='';}
+function setupSave(){
+  const c1=document.getElementById('setupC1').value.trim(),c2=document.getElementById('setupC2').value.trim(),m=document.getElementById('setupMsg');
+  if(!/^\S{4,12}$/.test(c1)){m.textContent='Le code doit contenir 4 à 12 caractères, sans espace.';return;}
+  if(c1!==c2){m.textContent='La confirmation ne correspond pas au code.';return;}
+  state.settings.accessCode=c1;state.settings.accessCode2='';state.settings.financeCode='';state.settings.codeSetup=true;
+  currentUser={type:'admin',name:'Administrateur',slot:'a1'};
+  logAudit('Création code administrateur','session','','Code administrateur créé sur cet appareil',null,{role:'admin'});
+  saveState();
+  document.getElementById('setupC1').value='';document.getElementById('setupC2').value='';
+  document.getElementById('setupScreen').style.display='none';enableLock();unlockApp();
+}
+function sellerForm(){
+  const sc=document.getElementById('sellerScreen');sc.style.display='flex';
+  document.getElementById('slMsg').textContent='';
+  const st=sellerStatusCache;
+  document.getElementById('slForm').style.display=st?'none':'';document.getElementById('slWait').style.display=st?'':'none';
+  if(st)sellerPoll();
+}
+let sellerStatusCache=false,sellerTimer=null;
+function sellerBack(){
+  clearInterval(sellerTimer);document.getElementById('sellerScreen').style.display='none';
+  try{localStorage.removeItem('koss_seller');}catch(e){}
+  sellerStatusCache=false;document.getElementById('roleScreen').style.display='flex';
+}
+async function sellerSend(){
+  const m=document.getElementById('slMsg');m.style.color='#dc2626';
+  const boss=document.getElementById('slBoss').value.trim().toLowerCase(),name=document.getElementById('slName').value.trim().replace(/\s+/g,' ');
+  const c1=document.getElementById('slC1').value.trim(),c2=document.getElementById('slC2').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(boss)){m.textContent='Saisissez l’e-mail de votre patron.';return;}
+  if(name.length<2){m.textContent='Saisissez votre nom.';return;}
+  if(!/^\S{4,12}$/.test(c1)){m.textContent='Le code doit contenir 4 à 12 caractères, sans espace.';return;}
+  if(c1!==c2){m.textContent='La confirmation ne correspond pas au code.';return;}
+  m.style.color='#64748b';m.textContent='Envoi…';
+  try{
+    await rpcCall('seller_request',{p_boss_email:boss,p_name:name,p_code:c1});
+    sellerStatusCache=true;m.textContent='';sellerForm();
+  }catch(e){
+    m.style.color='#dc2626';const t=String(e.message||'');
+    m.textContent=/no_shop/.test(t)?'Aucune boutique avec cet e-mail.':/self/.test(t)?'Vous ne pouvez pas rejoindre votre propre compte.':/rate/.test(t)?'Trop de demandes. Patientez un peu.':e.status===404?'Cette fonction n’est pas encore activée sur le serveur.':'Envoi impossible : '+frErr(e);
+  }
+}
+async function sellerPoll(){
+  clearInterval(sellerTimer);
+  const tick=async()=>{
+    try{
+      const rows=await rpcCall('seller_status',{})||[];const r=rows[0];
+      if(!r){sellerStatusCache=false;document.getElementById('slForm').style.display='';document.getElementById('slWait').style.display='none';clearInterval(sellerTimer);return;}
+      if(r.status==='approved'){clearInterval(sellerTimer);await sellerJoin(r.shop_id);}
+      else if(r.status==='refused'){clearInterval(sellerTimer);sellerStatusCache=false;document.getElementById('slForm').style.display='';document.getElementById('slWait').style.display='none';const m=document.getElementById('slMsg');m.style.color='#dc2626';m.textContent='Votre patron a refusé cette demande.';}
+    }catch(e){}
+  };
+  tick();sellerTimer=setInterval(tick,6000);
+}
+async function sellerJoin(shop){
+  document.getElementById('slWaitText').textContent='✅ Accepté. Synchronisation de la boutique…';
+  try{localStorage.setItem('koss_member',shop);localStorage.removeItem('koss_seller');}catch(e){}
+  state=normalizeState(JSON.parse(JSON.stringify(defaultState)));
+  state.sync={cursor:'',hashes:{},userId:shop};cloudFirst='replace';
+  state.settings.codeSetup=false;
+  cloudBusy=false;
+  try{await cloudSyncNow();}catch(e){}
+  cloudStart();
+  try{saveState();}catch(e){}
+  document.getElementById('sellerScreen').style.display='none';
+  enableLock();setLockMsg('Entrez votre code vendeur.','#16a34a');
+  renderAll();
+}
+// ---- le patron confirme les vendeurs
+let MEM=[];
+async function membersLoad(manual){
+  const box=document.getElementById('membersList');
+  if(!cloudSession||memberId()){if(box)box.textContent='Connectez le profil en ligne pour voir les demandes.';return;}
+  try{
+    MEM=await rpcCall('shop_members_list',{})||[];
+    renderMembers();
+    const pend=MEM.filter(m=>m.status==='pending');
+    if(pend.length&&!manual&&currentUser&&currentUser.type==='admin')showMemberModal();
+  }catch(e){if(box)box.textContent=e.status===404?'Fonction non activée sur le serveur (exécutez koss_admin3.sql).':'Chargement impossible : '+frErr(e);}
+}
+function memberRow(m,modal){
+  const lab={pending:'En attente',approved:'Autorisé',refused:'Refusé'}[m.status]||m.status;
+  const b=m.status==='pending'?`<button class="btn btn-primary" onclick="memberDecide(${m.id},true)">Autoriser</button> <button class="btn btn-outline" onclick="memberDecide(${m.id},false)">Refuser</button>`:`<button class="btn btn-outline" onclick="memberRemove(${m.id})">Retirer</button>`;
+  return `<div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px"><strong>${esc(m.name)}</strong> <span class="muted">· ${esc(lab)}</span><div class="muted" style="font-size:.82rem">${esc(m.email)}</div><div style="margin-top:6px">${b}</div></div>`;
+}
+function renderMembers(){
+  const box=document.getElementById('membersList');if(!box)return;
+  box.innerHTML=MEM.length?MEM.map(m=>memberRow(m)).join(''):'Aucun vendeur pour le moment.';
+  const ml=document.getElementById('memberModalList');if(ml)ml.innerHTML=MEM.filter(m=>m.status==='pending').map(m=>memberRow(m,true)).join('');
+}
+function showMemberModal(){document.getElementById('memberModal').classList.add('show');}
+async function memberDecide(id,ok){
+  if(!currentUser||currentUser.type!=='admin'){showToast('Réservé à l’administrateur.','error');return;}
+  const m=MEM.find(x=>x.id===id);if(!m)return;
+  try{
+    if(ok){
+      const err=checkNewEmpCode(m.code,null);
+      if(err){showToast('Code du vendeur refusé : '+err+' Demandez-lui de refaire sa demande avec un autre code.','error');await rpcCall('shop_member_decide',{p_id:id,p_status:'refused'});await membersLoad(true);return;}
+      state.employees=state.employees.filter(e=>e.memberId!==m.member_id);
+      const emp={id:'emp'+uid(),name:m.name,code:m.code,active:true,memberId:m.member_id};
+      state.employees.push(emp);
+      logAudit('Ajout vendeur','employee',emp.id,'Vendeur autorisé : '+m.name,null,{name:m.name,active:true});
+      saveState();try{await cloudSyncNow();}catch(e){}
+      await rpcCall('shop_member_decide',{p_id:id,p_status:'approved'});
+      showToast('Vendeur autorisé : '+m.name,'success');
+    }else{
+      await rpcCall('shop_member_decide',{p_id:id,p_status:'refused'});showToast('Demande refusée.','success');
+    }
+    await membersLoad(true);
+    if(!MEM.some(x=>x.status==='pending'))document.getElementById('memberModal').classList.remove('show');
+  }catch(e){showToast('Action impossible : '+frErr(e),'error');}
+}
+async function memberRemove(id){
+  const m=MEM.find(x=>x.id===id);if(!m)return;
+  if(!confirm('Retirer '+m.name+' de la boutique ? Il ne pourra plus se connecter.'))return;
+  try{
+    state.employees=state.employees.filter(e=>e.memberId!==m.member_id);
+    logAudit('Retrait vendeur','employee','','Vendeur retiré : '+m.name,null,null);saveState();
+    await rpcCall('shop_member_decide',{p_id:id,p_status:'removed'});
+    await membersLoad(true);
+  }catch(e){showToast('Action impossible : '+frErr(e),'error');}
+}
+
 async function initApp(){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   state=await loadState();
@@ -3302,9 +3920,9 @@ async function initApp(){
   try{await cloudInit();}catch(err){console.error('cloudInit',err);}
   try{integrityCheck();}catch(err){}
   setLockMsg('');
-  const input=document.getElementById('accessCodeInput');
-  input.disabled=false;
-  input.focus();
+  let ok=true;try{ok=await siteGate();}catch(e){}
+  if(!ok){showSite();return;}
+  continueBoot();
 }
 setLockMsg('Chargement des données…','#64748b');
 setTimeout(()=>{if(document.getElementById('accessCodeInput').disabled)setLockMsg('Chargement lent : fermez les autres onglets KOSS ouverts, puis rechargez la page (F5).');},4000);
